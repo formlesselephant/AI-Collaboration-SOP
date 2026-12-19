@@ -70,7 +70,7 @@ The arrows show responsibility, not automatic messaging. If file handoffs are au
 
 ## Version and evidence
 
-**[v3.0.2](CHANGELOG.md) is a release candidate, not a published release.** Headings marked v3.0 refer to the compatible series. Earlier use covered file handoffs during static reviews. It did not establish that urgent warnings always arrive, a lost session can always be recovered, or the workflow works for multi-branch integration, research validation, or isolated benchmarks.
+**Current version: [v3.0.2](CHANGELOG.md).** Headings marked v3.0 refer to the compatible series. Earlier use covered file handoffs during static reviews. It did not establish that urgent warnings always arrive, a lost session can always be recovered, or the workflow works for multi-branch integration, research validation, or isolated benchmarks.
 
 Use only the rules you need. For a complete snapshot, copy just [`ai-sop/`](ai-sop/README.md), including its [license](ai-sop/LICENSE), from an approved commit. Compare any existing copy before replacing it. Record the version, source commit, package tree ID, adopted scope, and local exceptions **outside** the package. Keep stricter project rules. Do not auto-update or switch rules mid-task.
 

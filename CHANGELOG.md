@@ -2,7 +2,7 @@
 
 [English overview](README.md) · [中文首页](README.zh-CN.md) · [项目升级指南](docs/upgrade-brief.md)
 
-## 3.0.2 · 交接与接入勘误（候选，未发布）
+## 3.0.2 · 交接与接入勘误（首个公开版本）
 
 - **接管顺序**：[控制台](ai-sop/templates/CONTROL.md)明确区分只读恢复和接管写入。用户指定继任者并确认原负责人已停止派工与写入后，继任者才能接管。
 - **项目接入**：[接入表](ai-sop/templates/PROJECT.md)改用项目实际的规则入口。已有记录能明确责任、写入范围和交接证据时，可复用，不必为每个模板新建文件。
