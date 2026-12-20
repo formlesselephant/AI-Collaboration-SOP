@@ -70,7 +70,9 @@ The arrows show responsibility, not automatic messaging. If file handoffs are au
 
 ## Version and evidence
 
-**Current version: [v3.0.2](CHANGELOG.md).** Headings marked v3.0 refer to the compatible series. Earlier use covered file handoffs during static reviews. It did not establish that urgent warnings always arrive, a lost session can always be recovered, or the workflow works for multi-branch integration, research validation, or isolated benchmarks.
+**This edition: [v3.1.0](CHANGELOG.md).** This edition clarifies how to report a blocked start, hand off a session, and reuse work from paused tasks. You can [assess a paused task](docs/upgrade-brief.md) without upgrading first.
+
+Static reviews, walkthroughs, and controlled exercises covered selected scenarios. They did not establish reliable alert delivery, exclusive access to shared resources, safe worktree removal, or successful migration and rollback in a live project.
 
 Use only the rules you need. For a complete snapshot, copy just [`ai-sop/`](ai-sop/README.md), including its [license](ai-sop/LICENSE), from an approved commit. Compare any existing copy before replacing it. Record the version, source commit, package tree ID, adopted scope, and local exceptions **outside** the package. Keep stricter project rules. Do not auto-update or switch rules mid-task.
 
@@ -95,8 +97,8 @@ Compare the two **directory tree IDs**, not the repository commit IDs. With the 
 
 ## Feedback and license
 
-To suggest a change, use the **Issues** tab on GitHub when available. Include the SOP version, the section you used, what you expected, and what happened instead. A small fictional example or counterexample is often enough. **Only share material cleared for public disclosure.** Leave out raw logs, account details, private paths, and business data.
+Describe the failure conditions, a counterexample, and what remains uncertain. Share only authorized, anonymized information. Omit raw logs, accounts, private paths, and business data. Each project controls its own adoption. The upstream maintainer reviews suggestions separately and never updates downstream projects automatically.
 
-See [how to review a trial](docs/06-evolution.md). A report is a proposal, not a rule change. Each project decides whether to adopt an update.
+[Retrospectives and upgrades](docs/06-evolution.md)
 
 The general rules, templates, and handbook are available under the [MIT License](LICENSE). Keep the copyright and permission notices with copies or substantial portions. Internal feedback records are not covered by this grant.
