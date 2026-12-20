@@ -2,84 +2,76 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-**Manage multiple AI sessions without having to reconstruct a project from chat history.**
+**Keep AI-assisted work handoff-ready and verifiable—starting with one long-lived session, and adding extra sessions only when they earn their keep.**
 
-Give one session responsibility for planning and review. Give each short-lived session a focused question, a fixed version to inspect, and clear limits on what it may change. When a session ends, the next one can pick up from the evidence it left behind.
+Even if you only ever work in a single AI session, keeping key decisions, pinned baselines, and supporting evidence in a few plain Markdown files means a fresh window tomorrow—or a compacted chat—can pick up cleanly without digging through old transcripts.
 
-This is a set of working agreements and Markdown templates for software, research, and product work. There is no service to install. The [handbook](docs/README.md), [rules and templates](ai-sop/README.md), and [version notes](CHANGELOG.md) are currently in Simplified Chinese. You can try the English prompt below on its own.
+When a task calls for an independent check or isolated work, the same files extend naturally to short-lived sessions: one Lead session handles planning and review, workers inspect a fixed revision and leave verifiable evidence behind, and you focus on the choices that matter.
+
+This is a lightweight set of working agreements and Markdown templates for software, research, and product work. It works with any AI tool and requires no background service.
 
 ## Try a read-only handoff check
 
-Send this to the lead session **in your own project**. If you already have a lead, use that session. You don't need to copy the templates first.
+No templates to copy first. Paste this into the main AI session **in your own project**:
 
 ```text
-Could a new AI session pick up this project tomorrow without reading our chat?
+Run a read-only handoff check: if a new AI session took over tomorrow without our chat history, could it continue this project?
 
-First check the project's rules and what I have authorized you to do. Read only
-approved project documents. Pick one completed task and one task in progress.
-For each, point to the goal, decision, input version, evidence, and next step.
-If you can't find an example or a record, say what's missing.
+Follow existing project rules and my current authorization, and read approved project docs only. Pick one completed task and one in-progress task. For each, point to the goal, key decision, input version, evidence, and next step (note anything that is missing).
 
-Identify the single biggest obstacle to handing off the work. Cite the evidence
-and suggest the smallest useful change. Recommend no change if the records suffice.
-Reply here only. Do not write files, commit, use the network, run project commands,
-assign work, or access other projects.
+Name the single biggest obstacle to handing off work, cite the evidence, and suggest the smallest useful change—or recommend no change if current records are enough.
+Strictly read-only: reply here only. Do not write files, commit, run commands, use the network, delegate work, or inspect other projects.
 ```
 
-If one session can do the work and check it, keep it there. When you need an independent judgment, try one low-risk assignment before running several in parallel.
+## Pick only what fits your project
 
-| Where are you starting? | What to do next |
+If one session can do the work and verify it cleanly, keep it there. Each part below can be used on its own:
+
+| What you need right now | Start here |
 |---|---|
-| New project, no task history | [Start with one task](docs/01-start.md). State the question, what is off limits, and how you will check the answer. |
-| Existing project, first adoption | [Assess before adopting](docs/adoption-brief.md). Keep what works, then approve specific changes. |
-| Already using some or all of the rules | [Compare versions](docs/upgrade-brief.md). Check the old rules, the proposed update, and your local changes. Deferring is an option. |
+| Keep a single session grounded, or try your first two-session review | [Quickstart](docs/en/start.md) |
+| Follow one complete review from task brief to verdict | [Walkthrough](docs/en/walkthrough.md) |
+| Coordinate parallel work, evidence checks, dashboards, and machine load | [Daily Playbook](docs/en/playbook.md) · [Output Examples](docs/en/examples.md) |
+| Recover from disconnects, blocked starts, paused batches, or clean up worktrees | [Recovery](docs/en/recovery.md) |
+| Bring the workflow into an existing repo, or evaluate an upgrade | [Adopt & Upgrade](docs/en/adopt-and-upgrade.md) · [Prompt Cards](docs/en/prompts.md) |
 
-## Two reviews can be right and a release can still be unsafe
+Browse the [English Handbook](docs/en/README.md) · [简体中文手册](docs/zh-CN/README.md) · [Portable Rules & Templates (`ai-sop/`)](ai-sop/README.md)
 
-Suppose an export tool is replacing an existing file. You ask, **“If I cancel the export, could I lose the original?”** Two sessions independently inspect the same revision.
+> **Language note:** The full user handbook under [`docs/en/`](docs/en/README.md) is written in English. The portable rules package ([`ai-sop/`](ai-sop/README.md)) and [changelog](CHANGELOG.md) are currently maintained in Simplified Chinese; modern LLMs follow them reliably even in English projects.
 
-| Reviewer | Finding |
-|---|---|
-| A follows the file operations | The tool deletes the old file before moving the new one into place. An interruption between those steps could leave no file at the destination. |
-| B checks the Cancel button and tests | The button is disabled during replacement. The tests cover cancellation only before writing starts. |
+## A quick example: two accurate reviews can still hold a release
 
-The lead can accept both reports and still recommend pausing same-name exports. **Clicking Cancel and interrupting a write are different failure modes.** The next decision is whether to authorize a test with disposable files. Nobody needs to risk a user's original to settle the question.
+Suppose an export tool is adding same-name file replacement, and you ask: **"If someone cancels mid-export, could we lose the original file?"** The Lead assigns the exact same revision to two reviewers who work independently:
 
-This [fictional walkthrough](docs/03-example.md) illustrates what to preserve: the revision, both findings, the review decision, and the question that remains open.
+- **Reviewer A (traces file writes):** The exporter deletes the old file before moving the temp file into place. An interruption between those steps leaves no file at the destination.
+- **Reviewer B (checks the Cancel button and tests):** Cancel is disabled once replacement begins; existing tests only cover cancelling before writing starts.
 
-## How a handoff works
+The Lead accepts both reports (`Accepted`) and still recommends pausing same-name replacement—**clicking Cancel and suffering a mid-write interruption are different failure modes.** Your next call is simply whether to authorize an isolated fault test using disposable files. See the full [Walkthrough](docs/en/walkthrough.md).
+
+## How multiple sessions hand off work
 
 ```mermaid
 flowchart LR
-    U["You set the scope"] --> L["Lead defines tasks and checks"]
-    L --> A["Reviewer A"]
-    L --> B["Reviewer B"]
-    A --> R["Lead reviews evidence"]
+    U["You set goals & boundaries"] --> L["Lead session\nPlans, scopes & reviews"]
+    L --> A["Independent session A"]
+    L --> B["Independent session B"]
+    A --> R["Lead verifies evidence"]
     B --> R
-    R --> D["You decide what happens next"]
+    R --> D["You decide what's next"]
 ```
 
-The arrows show responsibility, not automatic messaging. If file handoffs are authorized, each reviewer writes only to their assigned location. You can usually pass the task ID back to the lead. **Strictly read-only means no files at all**: save and relay the full reply instead. Report urgent risks immediately. Shared files do not enforce access control or start, monitor, or stop sessions.
+Arrows show responsibility, not automatic messaging. When file handoffs are authorized, each worker writes only to its own handoff location and you typically pass just the task ID back to the Lead. **Strictly read-only means zero files written**: keep and relay the full reply instead. Urgent risks are reported immediately in chat rather than waiting for a final report. Shared files do not enforce access control or start, monitor, or stop sessions.
 
-| Question | Reference |
-|---|---|
-| Who can change what? How do we avoid duplicate work or recover after a disconnect? | [Collaboration rules](ai-sop/COLLABORATION_SOP.md) · [Design](docs/02-architecture.md) · [Recovery](docs/05-recovery.md) |
-| What could the tests miss? Is there an independent check on a research result? | [Review and evidence](ai-sop/REVIEW_SOP.md) |
-| Can builds, training, and benchmarks share a machine? | [Resource policy](ai-sop/RESOURCE_POLICY.md) · [Parallel work](docs/04-parallel.md) |
-| What belongs in a task brief, report, or handoff? | [Project checklist](ai-sop/templates/PROJECT.md) · [Templates](ai-sop/templates/) |
+## Adoption, version, and verification scope
 
-## Version and evidence
-
-**This edition: [v3.1.0](CHANGELOG.md).** This edition clarifies how to report a blocked start, hand off a session, and reuse work from paused tasks. You can [assess a paused task](docs/upgrade-brief.md) without upgrading first.
-
-Static reviews, walkthroughs, and controlled exercises covered selected scenarios. They did not establish reliable alert delivery, exclusive access to shared resources, safe worktree removal, or successful migration and rollback in a live project.
-
-Use only the rules you need. For a complete snapshot, copy just [`ai-sop/`](ai-sop/README.md), including its [license](ai-sop/LICENSE), from an approved commit. Compare any existing copy before replacing it. Record the version, source commit, package tree ID, adopted scope, and local exceptions **outside** the package. Keep stricter project rules. Do not auto-update or switch rules mid-task.
+- **Current release:** [**v3.1.0**](CHANGELOG.md). You can [assess paused tasks](docs/en/recovery.md) without upgrading first.
+- **Bringing it into a repo:** Borrow individual practices, or copy [`ai-sop/`](ai-sop/README.md) (14 files, including its [MIT license](ai-sop/LICENSE)) from an approved commit. Record the version, source commit, package tree ID, active scope, and local exceptions **outside** the package. Stricter project rules always take precedence; do not auto-update or switch rules mid-task.
+- **Verification scope:** Static reviews, walkthroughs, and controlled exercises covered selected scenarios. They do not prove reliable alert delivery, exclusive access to shared resources, safe worktree removal, or successful migration and rollback in a live project.
 
 <details>
 <summary>Verify a complete, committed snapshot with Git</summary>
 
-Run each pair in the indicated repository only if authorized. This example assumes the source `HEAD` is the approved commit and the destination uses `docs/standards/ai-sop/`. Substitute your actual path.
+Run each pair in the indicated repository only if authorized. This example assumes the source `HEAD` is your approved commit and the destination uses `docs/standards/ai-sop/` (substitute your actual path):
 
 ```bash
 # Source repository
@@ -91,14 +83,12 @@ git rev-parse HEAD:docs/standards/ai-sop
 git --no-optional-locks status --short -uall -- docs/standards/ai-sop
 ```
 
-Compare the two **directory tree IDs**, not the repository commit IDs. With the same Git object format and clean package directories, matching tree IDs confirm identical committed contents, names, and modes. For different object formats, compare files individually. For partial adoption, check the selected rules. Neither check proves the workflow works in your project.
+Compare the two **directory tree IDs**, not the repository commit IDs. With clean package directories and the same Git object format, matching tree IDs confirm identical committed contents, names, and modes. For partial adoption, check only the rules you adopted.
 
 </details>
 
 ## Feedback and license
 
-Describe the failure conditions, a counterexample, and what remains uncertain. Share only authorized, anonymized information. Omit raw logs, accounts, private paths, and business data. Each project controls its own adoption. The upstream maintainer reviews suggestions separately and never updates downstream projects automatically.
+Useful feedback describes a reproducible failure condition, a counterexample, and what remains uncertain—using authorized, anonymized information only (omit raw logs, accounts, private paths, and business data).
 
-[Retrospectives and upgrades](docs/06-evolution.md)
-
-The general rules, templates, and handbook are available under the [MIT License](LICENSE). Keep the copyright and permission notices with copies or substantial portions. Internal feedback records are not covered by this grant.
+The general rules, templates, and handbook are available under the [MIT License](LICENSE). Keep the copyright and permission notices with copies or substantial portions.

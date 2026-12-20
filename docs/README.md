@@ -1,40 +1,25 @@
-# 一个人怎样带多个 AI 会话做项目
+# AI-Collaboration-SOP Handbook · 使用手册
 
-这是写给项目负责人的使用手册。这里的 SOP 是一套分工和交接约定，不是需要部署的软件。只要能打开几个对话，让它们访问同一套获准文件，就可以从最小规模开始。**只想知道下一步发什么消息，读第一章即可。**
+Choose your language / 选择阅读语言：
 
-- 空项目或第一次引入 SOP：[首次接入委托](adoption-brief.md)。没有历史就从目标、边界和第一项工作开始；已有记录优先复用。
-- 已经整包采用或参考过部分条款：[升级委托](upgrade-brief.md)，先比较新旧规则与项目现状，允许暂不升级。
-- 已经开工又暂停：先看[整批恢复示例](05-recovery.md)，再用[升级委托中的只读盘点和恢复提示词](upgrade-brief.md)。不必先升级，也不要直接发“全部继续”。
+- **[English Handbook](en/README.md)** — Complete user guide in English
+- **[简体中文手册](zh-CN/README.md)** — 完整简体中文使用手册
 
-| 章节 | 你会得到什么 |
-|---|---|
-| [01 · 第一次使用](01-start.md) | 怎样分清主会话与执行者，第一条消息怎么写，什么时候能关掉会话 |
-| [02 · 架构与原理](02-architecture.md) | 为什么需要一个负责人，怎样让会话可替换，哪些资料是权威来源 |
-| [03 · 一次并行任务的完整示例](03-example.md) | 看两个审查者如何得出不同结论、怎样核对，什么时候该问你 |
-| [04 · 并行与权限](04-parallel.md) | 怎样分工、排完整队列，何时补位或让计算窗口留空 |
-| [05 · 审核与恢复](05-recovery.md) | 怎样补核高风险改动、处理断线和换人，何时能回收工作树 |
-| [06 · 试用、复盘与升级](06-evolution.md) | 怎样判断这套工作方式有没有用，项目经验如何进入通用版，何时才值得自动化 |
-| [07 · 主会话上下文治理](07-context-governance.md) | 压缩或换会话后怎样找回事实、权限和断点，如何给出下一步 |
-| [08 · 人机协作设计](08-human-interface.md) | 如何读看板、区分进度和待办，什么时候应当听到不同意见 |
-| [工具适配 · Pi](integrations/pi-context.md) | 可选的固定入口、压缩参数、只读回卷和新会话预览 |
+> **Portable rules package / 可移植执行包**：[`ai-sop/`](../ai-sop/README.md)（14 files, currently in Simplified Chinese）· [Changelog](../CHANGELOG.md) · [English README](../README.md) · [简体中文首页](../README.zh-CN.md)
 
-## 先记住三件事
+---
 
-1. **你来决定目标和边界。** 日常只需讲清要达成什么、不能碰什么、哪些体验要你判断。任务编号和长报告由主会话管理。
-2. **一个主会话安排工作，多个短会话提交证据。** 可以只用一个短会话，并行本身不是目标。主会话不会自动收到其他会话的消息。
-3. **报告写好不代表方案已批准。** 先核验，再决定要不要改代码、试用、部署或公开。每一步都可以停。
+## v3.1.0 旧路径对照 / Legacy Path Map
 
-### 常见词对照
+If you followed a bookmark from the initial `v3.1.0` layout, here is where each topic moved:
 
-| 术语 | 日常含义 |
-|---|---|
-| 基线 | 所有人检查的同一版代码、数据或模型，就像同一版校样 |
-| 工作树 | 一份可单独修改的项目工作目录。拥有独立目录不代表拥有独立电脑 |
-| 冻结 | 提交一份不再修改的稿件。需要补充时保留旧稿，另开一轮 |
-| 审核 | 核对证据是否支持结论，以及还有哪些情况没验证 |
-| 技术验收 | 这项工作的交付符合任务要求；不等于产品已通过或获准发布 |
-| 上游 / 项目快照 | 这里维护共用规则；项目采用某个版本，在自己的目录使用 |
-
-[返回中文首页](../README.zh-CN.md) · [English](../README.md) · [执行规则与可复制模板](../ai-sop/README.md)
-
-本手册用虚构示例解释 v3.1.0，不记录实际运行成绩。启动前文件回传和单次续令仅在项目明确采用并授权后使用。已有任务仍按原委托处理，不因手册更新而换版。执行时以用户本轮指令、目标项目约束和获准任务书为准。手册内容不授予操作权限。
+| Old path (`v3.1.0` initial) | 中文新版 | English |
+|---|---|---|
+| `docs/01-start.md` · `docs/02-architecture.md` | [快速上手](zh-CN/start.md) | [Quickstart](en/start.md) |
+| `docs/03-example.md` | [实景演练](zh-CN/walkthrough.md) | [Walkthrough](en/walkthrough.md) |
+| `docs/04-parallel.md` · `docs/07-context-governance.md` · `docs/08-human-interface.md` | [日常协作指南](zh-CN/playbook.md) · [成品示例集](zh-CN/examples.md) | [Daily Playbook](en/playbook.md) · [Output Examples](en/examples.md) |
+| `docs/05-recovery.md` | [异常与恢复](zh-CN/recovery.md) · [日常协作指南](zh-CN/playbook.md) | [Recovery](en/recovery.md) · [Daily Playbook](en/playbook.md) |
+| `docs/06-evolution.md` | [接入与升级](zh-CN/adopt-and-upgrade.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) |
+| `docs/adoption-brief.md` | [接入与升级](zh-CN/adopt-and-upgrade.md) · [提示词卡片](zh-CN/prompts.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) · [Prompt Cards](en/prompts.md) |
+| `docs/upgrade-brief.md` | [接入与升级](zh-CN/adopt-and-upgrade.md) · [异常与恢复](zh-CN/recovery.md) · [提示词卡片](zh-CN/prompts.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) · [Recovery](en/recovery.md) · [Prompt Cards](en/prompts.md) |
+| `docs/integrations/pi-context.md` | [Pi 适配](zh-CN/integrations/pi.md) | [Pi Integration](en/integrations/pi.md) |
