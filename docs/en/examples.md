@@ -1,6 +1,6 @@
 # Interaction & Output Examples (Optional Reference)
 
-**English** · [简体中文](../zh-CN/examples.md) · [← Prompt Cards](prompts.md) · [Handbook](README.md) · [Design Guide](../../ai-sop/DESIGN.md)
+**English** · [简体中文](../zh-CN/examples.md) · [← Prompt Cards](prompts.md) · [Handbook](README.md) · [Designing AI Updates](design-system.md) · [Design Principles](../../ai-sop/DESIGN.md)
 
 > **Purpose:** Six complete, filled-in artifacts across different scenarios so projects can see what low-friction human-AI collaboration actually looks like in practice.
 > **This page is non-normative reference only—it adds zero mandatory rules or templates.** All projects and numbers below are fictional; adapt freely or keep your existing doc style.

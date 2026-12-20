@@ -14,6 +14,7 @@ This handbook is written for project owners working with AI sessions. The SOP is
 | [Recovery](recovery.md) | Dealing with crashed tabs, blocked starts, resuming a paused batch, or safely cleaning up worktrees |
 | [Adopt & Upgrade](adopt-and-upgrade.md) | Bringing the workflow into an existing repo, evaluating SOP upgrades, rolling back, or running retrospectives |
 | [Prompt Cards](prompts.md) | Copy-paste prompts for high-frequency workflows without writing boilerplate from scratch |
+| [Designing AI Updates](design-system.md) | Make replies, dashboards, and decisions easier to follow across projects, or copy a short prompt for your Lead |
 | [Output Examples](examples.md) | Concrete finished examples of minimal docs, dashboards, reviews, and handoffs (optional reference, no extra rules) |
 | [Pi Integration](integrations/pi.md) | Optional: `smartCompact` settings, checkpoints, and `/smart-session handoff` for Pi users |
 
