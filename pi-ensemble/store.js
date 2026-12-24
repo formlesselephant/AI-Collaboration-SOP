@@ -1,6 +1,8 @@
 // 项目设置（.pi/ensemble.json，给人改）和任务记录（.pi/ensemble/，程序写）。
-import fs from 'node:fs';import path from 'node:path';
-export const rootOf=cwd=>{for(let d=cwd;;){if(fs.existsSync(path.join(d,'.pi/ensemble.json')))return d;const up=path.dirname(d);if(up===d)return cwd;d=up;}};
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+const real=p=>{try{return fs.realpathSync.native(p);}catch{return p;}};
+// 往上找到用户主目录为止：主目录那份只管直接在主目录里打开的会话，不管它下面的项目
+export const rootOf=cwd=>{const home=real(os.homedir());for(let d=cwd;real(d)!==home;){if(fs.existsSync(path.join(d,'.pi/ensemble.json')))return d;const up=path.dirname(d);if(up===d)break;d=up;}return cwd;};
 export const settingsFile=root=>path.join(root,'.pi/ensemble.json');
 export const runDir=root=>path.join(root,'.pi/ensemble');
 export function settings(root){

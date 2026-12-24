@@ -29,7 +29,7 @@ You set the goal, boundaries, and major trade-offs. One **Lead** session tracks 
 
 ## How the four layers fit together
 
-- **General rules (`ai-sop/`):** Boundaries for roles, reviews, and machine load (15 portable Markdown files, currently in Simplified Chinese; version `v4.0.0`; the previous one was `v3.1.0`).
+- **General rules (`ai-sop/`):** Boundaries for roles, reviews, and machine load (15 portable Markdown files, currently in Simplified Chinese; version `v4.1.0`; the previous one was `v4.0.0`).
 - **Personal preferences (optional):** Your own habits—state them in one sentence or keep a small list. Never required, and never grants permissions.
 - **Project rules:** What *this* project actually adopts, any stricter limits, and local exceptions—kept in your own repo outside `ai-sop/`.
 - **Tool setup (optional):** How your AI tool implements the same rules. Missing a fancy button? Plain text works.
@@ -57,6 +57,6 @@ flowchart LR
 
 - **Verified:** This workflow has been used once in a real, small, new project. The optional Ensemble plugin was used in that same project and reviewed by someone other than its author.
 - **Not yet verified:** It has **not** been tested in an existing project with history.
-- **Not yet tried in the plugin:** The current version has not been used to start subtasks with a real model; its last few changes only passed automated tests and review. The plugin has never been run with Claude or Gemini. See [known limits](docs/en/integrations/ensemble-plugin.md#known-limits) and [what has been verified](docs/en/integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
+- **Not yet tried in the plugin:** The previous version (`v4.0.0`) started three subtasks with a real model in a small project. The current version (`v4.1.0`), which adds model selection, has not; it has only passed automated tests and review, and a small color fix in the windows was not checked by anyone else. The plugin has never been run with Claude or Gemini. See [known limits](docs/en/integrations/ensemble-plugin.md#known-limits) and [what has been verified](docs/en/integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
 
 Browse the [English Handbook](docs/en/README.md) · [简体中文手册](docs/zh-CN/README.md) · [Handbook Hub](docs/README.md) · [MIT License](LICENSE)

@@ -8,11 +8,12 @@
 |---|---|---|
 | 手册目录与基本约定 | [中文手册目录](zh-CN/README.md) | [English Handbook](en/README.md) |
 | 第一次用 / 小项目最轻接法 | [快速上手](zh-CN/start.md) | [Quick Start](en/start.md) |
-| 已有项目接入 / 从 `v3.1.0` 升级 | [接入与升级](zh-CN/adopt-and-upgrade.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) |
+| 已有项目接入 / 从旧版升级 | [接入与升级](zh-CN/adopt-and-upgrade.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) |
 | 直接拿去用的提示词卡片 | [提示词卡片](zh-CN/prompts.md) | [Prompt Cards](en/prompts.md) |
 | 看懂一轮完整分工与审查 | [实景演练](zh-CN/walkthrough.md) | [Walkthrough](en/walkthrough.md) |
 | 日常推进、快捷确认与阶段收尾 | [日常协作指南](zh-CN/playbook.md) | [Daily Playbook](en/playbook.md) |
 | 断线、阻塞、暂停恢复与清理 | [异常与恢复](zh-CN/recovery.md) | [Recovery](en/recovery.md) |
+| 回看哪里白费力气、怎样反馈、何时停止加流程 | [复盘与改进](zh-CN/improve.md) | [Retrospectives & Improvement](en/improve.md) |
 | 6 个场景的完整成品参考 | [成品示例集](zh-CN/examples.md) | [Output Examples](en/examples.md) |
 | 跨项目交互与状态写法 | [跨项目交互设计](zh-CN/design-system.md) | [Designing AI Updates](en/design-system.md) |
 | 用 Pi 的可选设置 | [Pi 适配说明](zh-CN/integrations/pi.md) | [Pi Setup](en/integrations/pi.md) |
@@ -34,7 +35,7 @@ If you followed a bookmark from the initial `v3.1.0` layout, here is where each 
 | `docs/03-example.md` | [实景演练](zh-CN/walkthrough.md) | [Walkthrough](en/walkthrough.md) |
 | `docs/04-parallel.md` · `docs/07-context-governance.md` · `docs/08-human-interface.md` | [日常协作指南](zh-CN/playbook.md) · [成品示例集](zh-CN/examples.md) | [Daily Playbook](en/playbook.md) · [Output Examples](en/examples.md) |
 | `docs/05-recovery.md` | [异常与恢复](zh-CN/recovery.md) · [日常协作指南](zh-CN/playbook.md) | [Recovery](en/recovery.md) · [Daily Playbook](en/playbook.md) |
-| `docs/06-evolution.md` | [接入与升级](zh-CN/adopt-and-upgrade.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) |
+| `docs/06-evolution.md` | [复盘与改进](zh-CN/improve.md) · [接入与升级](zh-CN/adopt-and-upgrade.md) | [Retrospectives & Improvement](en/improve.md) · [Adopt & Upgrade](en/adopt-and-upgrade.md) |
 | `docs/adoption-brief.md` | [接入与升级](zh-CN/adopt-and-upgrade.md) · [提示词卡片](zh-CN/prompts.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) · [Prompt Cards](en/prompts.md) |
 | `docs/upgrade-brief.md` | [接入与升级](zh-CN/adopt-and-upgrade.md) · [异常与恢复](zh-CN/recovery.md) · [提示词卡片](zh-CN/prompts.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) · [Recovery](en/recovery.md) · [Prompt Cards](en/prompts.md) |
 | `docs/integrations/pi-context.md` | [Pi 适配](zh-CN/integrations/pi.md) | [Pi Integration](en/integrations/pi.md) |

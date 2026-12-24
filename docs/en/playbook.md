@@ -40,12 +40,31 @@ New setups default to **adaptive handoff**: after compaction or at stage shifts,
 - **Switching AI tabs only (short form):** When the human owner stays the same and there are no parallel writes, in-flight delegations, or open alerts, use the **5-item short handover** at the top of [HANDOVER.md](../../ai-sop/templates/HANDOVER.md) (what to read first, where we stopped, off limits, withdrawn/deferred items, still unknown).
 - **Changing Lead or complex state:** Use the full handover snapshot and confirm writes stopped before taking over.
 
+### Which model should a subtask use?
+
+You decide which models are allowed; the Lead picks from them each time. It looks at how hard the task is and what a mistake would cost, uses a cheaper model when that is good enough, and prefers a different model for checking someone else's work. It asks you before using anything outside your list. You can also skip the list: subtasks then use the Lead's own model by default, so an expensive Lead means expensive subtasks.
+
+With the Ensemble plugin, run `/ensemble models` and tick your choices ([steps](integrations/ensemble-plugin.md#model-list)):
+
+- **Two or three models are enough to start:** a cheap one for everyday work, and a strong one for hard tasks and checking. Tick only the thinking levels you are willing to pay for.
+- **In `Good for` and `Not for`, write what you have found from using the model.** One sentence is enough: what to give it, and what not to. If you have not used it yet, leave them empty and fill them in later.
+
+  | Not much help | More useful |
+  |---|---|
+  | Very strong | Good for changes across several files and for final checks |
+  | Cheap | Good for editing docs and adding tests; do not let it decide the architecture |
+
+- **`price unknown` means not known, not free.** Pi has no price for that model, so the cost total leaves it out and the cost limit does not cover it. To control spending, choose models with a price, or check the bill with the provider.
+- **Ticking a model means you agree to send task content to its provider.**
+
+Without the plugin, tell the Lead which model to use for small fixes and which for hard work, and ask it to record that in the project rules.
+
 ---
 
 ## 2. Reviews, Stage Closeout, and Timestamps
 
 1. **Alert before delivery:** Check `STATUS.md` for open risks or blockers first, then verify the revision, `FROZEN` final line, and digest. High-risk changes require **non-author review** before acceptance; **report-write permission is not trial or code-edit permission**.
-2. **Stage closeout checks the goal first, then the plan:** Verify forward from each thing the user wanted done—where did it land, and is the original problem solved? Never close a stage as "plan finished" if the goal was missed. Reviews also check **whether something can be simpler or removed** (suggestions only—never cut safety checks).
+2. **Stage closeout checks the goal first, then the plan:** Verify forward from each thing the user wanted done—where did it land, and is the original problem solved? Never close a stage as "plan finished" if the goal was missed. Reviews also check **whether something can be simpler or removed** (suggestions only—never cut safety checks). At closeout, the Lead also runs a quick retrospective to suggest local tweaks or upstream feedback; see [Retrospectives & Improvement](improve.md).
 3. **Every recorded timestamp needs a source:** Pull completed, checked, or stopped times from the system clock or commit history; if unsure, write `"time unverified"`—never guess or backfill.
 
 ---

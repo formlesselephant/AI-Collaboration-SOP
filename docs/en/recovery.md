@@ -54,6 +54,8 @@ Keep "switching AI tabs only" separate from "changing Lead":
 | **Same owner, switching AI tabs only** (no parallel writes, no in-flight delegations, no open alerts) | Use the **5-item short handover** at the top of [HANDOVER.md](../../ai-sop/templates/HANDOVER.md) + a read-only startup prompt; confirm the old tab stopped writing before the new one acts |
 | **Changing Lead, or parallel writes / in-flight tasks / open alerts exist** | Confirm the outgoing Lead stopped delegating and writing, pause unused resume tokens, and fill the full handover snapshot; incoming Lead verifies live state in read-only mode before taking over |
 
+Ready-to-copy cards: [Five-Item Short Handover](prompts.md#five-item-short-handover-switching-ai-tabs-only-same-owner), [Changing Lead: send to the outgoing Lead](prompts.md#changing-lead-send-to-the-outgoing-lead), and [Changing Lead: send to the incoming Lead](prompts.md#changing-lead-send-to-the-incoming-lead).
+
 > **Two hard tab rules:** never close a tab holding an unsaved unique conclusion; **closing a tab does not prove writes or background jobs stopped**, and never authorizes takeover or cleanup.
 
 ---
@@ -64,3 +66,5 @@ Closing a tab, accepting a report, or archiving a task **is never permission to 
 1. Exclude long-lived branches and other people's folders; verify no running processes, shells, or editors still hold it.
 2. Inventory unstaged edits, untracked files, and `.gitignore`d logs (a clean `git status` does not mean no unique logs exist); back up anything worth keeping outside the tree and verify recovery independently.
 3. Re-check nothing changed, then remove only the named temporary tree while keeping branches by default; stop and report on any anomaly.
+
+To start the read-only inventory, copy the [Cleaning up temporary worktrees](prompts.md#cleaning-up-temporary-worktrees) card.

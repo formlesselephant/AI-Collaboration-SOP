@@ -115,7 +115,8 @@ Optional; needs Pi 1.11.0. With it, the Lead starts subtasks, collects results, 
 
 1. In a terminal, run `pi install git:github.com/formlesselephant/AI-Collaboration-SOP`, then reopen Pi. You only need to do this once. To update, uninstall, or install for one project only, see [Install](ensemble-plugin.md#install).
 2. In the project where you want it, run `/ensemble on` and enter how many subtasks this project may run at once.
-3. State what you need as usual. Run `/ensemble` whenever you want to see progress.
+3. To let subtasks use other models, run `/ensemble models` and tick them. If you skip this, they use the Lead's own model. For how to choose, see [Which model should a subtask use?](../playbook.md#which-model-should-a-subtask-use).
+4. State what you need as usual. Run `/ensemble` whenever you want to see progress.
 
 Sensitive or high-risk actions pause and go to the Lead, which asks you only if it judges the risk too high. For what triggers a question, how to stop tasks, and settings, see the [plugin guide](ensemble-plugin.md). Ensemble works without it: use another delegation tool if you have one, or relay by hand.
 
@@ -126,9 +127,10 @@ Two things to know before you use it:
 
 **What has been verified** (2026-12-24):
 
-- **Used for real:** starting, delivering, checking, and continuing subtasks in one small, brand-new project with one low-cost model; also opening the floating window, continuing an interrupted task, and then stopping it. All of this was with earlier versions. The prompts guard against mistakes; they are not a security sandbox.
+- **Used for real:** starting, delivering, checking, and continuing subtasks in one small, brand-new project with one low-cost model; also opening the floating window, continuing an interrupted task, and then stopping it. All of this was with earlier versions. `v4.0.0` then ran three subtasks in another small project: one accepted, one rejected, one stopped, with at most two at a time. The prompts guard against mistakes; they are not a security sandbox.
 - **Tried with a real model only in made-up projects:** questions from subtasks, alerts, the prompt that asks you to decide, and reviewing results after a manual compaction.
 - **Automated tests only:** changing a task midway, waiting for an earlier task to finish, queuing when two tasks write the same file, the spending limit, and checking state after compaction before starting new tasks.
-- **The latest changes, with automated tests and non-author review only:** the short notice while the Lead is busy, reconsidering a check when you add a request, asking you before the Lead reopens a task you stopped, and the project total cost. **The current version has not been used to start subtasks with a real model.**
+- **Automated tests and non-author review only:** the short notice while the Lead is busy, reconsidering a check when you add a request, asking you before the Lead reopens a task you stopped, and the project total cost; also what was added after `v4.0.0`: choosing models and thinking levels, ticking models in a list, and not counting a cut-off reply as delivered. The author has opened the model list in their own Pi, without starting any subtask. **The current version has not been used to start subtasks with a real model.**
+- **Automated tests only, not checked by anyone else:** small fixes to the text color and the selected-row background in the two windows.
 - **Not tried:** Claude or Gemini as the plugin's model, existing projects with history, and whether the Lead really re-reads the rules after a natural compaction in Pi.
 - For rare missed questions and display issues, see [known limits](ensemble-plugin.md#known-limits).

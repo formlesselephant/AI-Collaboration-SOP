@@ -1,12 +1,13 @@
 // 主会话一侧：派工、收回、核收、控制和接续。事实都写进 .pi/ensemble/，换会话后照样接得上。
 import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import {settings,change,rootOf,runDir,settingsFile,load,save,log,alive,overlap,relative} from './store.js';
-import {Box,Text} from '@earendil-works/pi-tui';
+import {Box,Text} from '@earendil-works/pi-tui';import {getSupportedThinkingLevels as canThink} from '@earendil-works/pi-ai';
 import {KINDS,risk,idle} from './risk.js';
 import {worker} from './rpc.js';
-import {lines,footer,bill} from './view.js';import {panel} from './panel.js';
+import {lines,footer,bill} from './view.js';import {panel} from './panel.js';import {picker} from './models.js';
 const SELF=path.join(path.dirname(fileURLToPath(import.meta.url)),'index.js');
 const NAMES={queued:'queued',running:'running',delivered:'delivered, not reviewed yet',failed:'failed',stopped:'stopped',interrupted:'interrupted, can continue'},BY={leader:'the leader session',user:'the user',program:'Ensemble'};
+const LEVELS=['off','minimal','low','medium','high','xhigh','max'],DRAINED=/rate.?limit|usage limit|quota|insufficient.{0,20}(balance|fund|credit)|billing|too many requests|余额不足|额度|限流|\b(402|429)\b/i; // 看着像额度用完或限流
 const LEFT='commands it put in the background may still be running';
 const money=n=>n<0.01?'$'+n.toFixed(5):'$'+n.toFixed(3);
 const list=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x):[];
@@ -34,11 +35,10 @@ export function leader(pi){
   // 子任务的另记，分叉时抄来的旧内容早于会话开头，都跳过
   function tally(){
     if(!mine)return;try{
-      const m=ctx.sessionManager,from=m.getHeader()?.timestamp??'',sum={cost:0};let model; // Pi 自己压缩用当时的模型；插件做的压缩不知道用了什么，算不出就写未知
+      const m=ctx.sessionManager,from=m.getHeader()?.timestamp??'',sum={cost:0};
       for(const e of m.getEntries()){
-        if(e.type==='model_change')model=e.provider+'/'+e.modelId;else if(e.message?.role==='assistant')model=e.message.provider+'/'+e.message.model;
         if(e.timestamp<from||e.type==='usage'&&e.kind==='subagent')continue;const x=e.type==='message'?e.message:e,u=x.usage;if(!u||!(u.totalTokens||u.input||u.output))continue;
-        const p=u.cost?.total>0?null:priceOf(x.model?x.provider+'/'+x.model:['compaction','branch_summary'].includes(e.type)&&!e.fromHook?model:'');if(u.cost?.total>0)sum.cost+=u.cost.total;else if(p)sum.cost+=count(u,p);else sum.unpriced=true;
+        if(u.cost?.total>0)sum.cost+=u.cost.total;else sum.unpriced=true;
       }
       (state.leaders??={})[m.getSessionId()]=sum;
     }catch{}
@@ -89,20 +89,30 @@ export function leader(pi){
 
   // ---- 选模型 ----
   const known=()=>{const m=conf().models??{};return Object.fromEntries((Array.isArray(m)?m.map(x=>[x,'']):Object.entries(m)).map(([k,v])=>[k,typeof v==='string'?{note:v}:v??{}]));};
-  // Pi 里有价格就用 Pi 的；没有就用项目设置里填的（美元/百万 token）
-  const priced=c=>!!c&&[c.input,c.output].some(x=>x>0),priceOf=(name,cost)=>{if(priced(cost))return cost;const p=known()[name]?.price;return priced(p)?p:null;};
-  const count=(u,c)=>((u.input??0)*(c.input??0)+(u.output??0)*(c.output??0)+(u.cacheRead??0)*(c.cacheRead??c.input??0)+(u.cacheWrite??0)*(c.cacheWrite??c.input??0))/1e6;
+  // 价格只看 Pi 的；Pi 没有就是未知，不请用户填
+  const priced=c=>!!c&&[c.input,c.output].some(x=>x>0);
   // 用户定的范围：只支持这四种接口
   const APIS=['openai-responses','openai-completions','anthropic-messages','google-generative-ai'],usable=()=>ctx.modelRegistry.getAvailable().filter(m=>APIS.includes(m.api));
-  async function pick(name){
-    const all=usable(),current=ctx.model;
+  const levelsOf=name=>{const x=known()[name]?.levels;return x===undefined?null:list(typeof x==='string'?[x]:x);}; // 用户准用的等级；没写是 null，就是不限；写了但是空的或写错，不当成不限
+  const listedNow=()=>{const all=usable().map(m=>m.provider+'/'+m.id);return Object.keys(known()).filter(x=>all.includes(x));}; // 名单里现在能用的
+  // 返回 {m,level}；该由主会话选却没选时返回 {ask}，不替它决定
+  async function pick(name,level){
+    const all=usable(),current=ctx.model,choice=listedNow(),miss=x=>({ask:`Not opened yet: choose ${x} for this task, then call again.\n${models()}`});
+    const listed=Object.keys(known());if(!name&&choice.length>1)return miss('a model and a thinking level');
+    if(!name&&listed.length&&!choice.length)throw Error(`Not opened: none of the listed models is available now (${listed.join(', ')}). Ask the user to check them in Pi, or to correct the list with /ensemble models`); // 不悄悄换成主会话自己的
+    name||=choice[0];
     if(!name){if(!current)throw Error('The leader session has no model selected; specify model');name=current.provider+'/'+current.id;}
     const m=all.find(x=>x.provider+'/'+x.id===name);if(!m)throw Error(`Model ${name} is not available. Use ensemble_check to see which ones are.`);
-    const listed=Object.keys(known()),same=current&&m.provider===current.provider;
+    const able=canThink(m),ok=levelsOf(name),open=ok?.filter(x=>able.includes(x)),free=open??able,same=current&&m.provider===current.provider;
+    if(level&&!able.includes(level))throw Error(`${name} does not support ${level}; it supports ${able.join(', ')}`);
+    if(ok&&!open.length)throw Error(`Not opened: the levels written for ${name} in the model list include none it supports (${ok.join(', ')||'empty or not valid'}). Ask the user to correct the list with /ensemble models`);
+    if(!level&&listed.length&&free.length>1)return miss(`a thinking level (${free.join(' or ')})`); // 填了名单就不悄悄沿用主会话的等级；先选好再弹窗，免得问两次
+    if(!level&&ok)level=open[0];
     if(listed.length?!listed.includes(name):!same){
       if(!await ask(['model:'+name],`A subtask wants to use the unlisted model ${name}. The task content will be sent to its provider.`,{longTerm:false}))throw Error(`The user did not agree to use ${name}`);
     }
-    return m;
+    if(ok&&!ok.includes(level)&&!await ask([`level:${name}:${level}`],`A subtask wants to run ${name} at thinking level ${level}. You approved ${ok.join(', ')} for it.`,{longTerm:false}))throw Error(`The user did not agree to run ${name} at ${level}`);
+    return{m,level};
   }
 
   // ---- 调度：前置都已接收、写入不冲突、有空位才开 ----
@@ -145,7 +155,7 @@ ${t.task}`;
     // 模型或档位不是选定的，就不把任务内容发出去
     if(s.model?.provider!==t.provider||s.model?.id!==t.model)throw Error(`The actual model is ${s.model?.provider}/${s.model?.id}; the task was not sent`);
     if(t.strict&&s.thinkingLevel!==t.level)throw Error(`${t.model} does not support ${t.level}, it would run at ${s.thinkingLevel}; the task was not sent`);
-    t.level=s.thinkingLevel;t.sessionFile=s.sessionFile;w.price=priced(s.model.cost)?null:priceOf(t.provider+'/'+t.model);if(!priced(s.model.cost)&&!w.price)t.unpriced=true;store();
+    t.level=s.thinkingLevel;t.sessionFile=s.sessionFile;if(!priced(s.model.cost))t.unpriced=true;store();
     if(t.stopping)return;
     await w.call('prompt',{message});t.pending=null;t.doing='thinking';store();
     const limit=conf().timeoutMinutes;
@@ -157,7 +167,7 @@ ${t.task}`;
     else if(m.type==='tool_execution_end'){const p=w.edits?.get(m.toolCallId);if(p&&!m.isError&&!t.touched.includes(p)){t.touched.push(p);store();}}
     else if(m.type==='message_end'&&m.message?.role==='assistant'){
       const a=m.message,u=a.usage;t.last={stop:a.stopReason,error:a.errorMessage};t.doing='thinking';
-      if(u){const usage=w.price?{...u,cost:{...u.cost,total:count(u,w.price)}}:u;t.cost+=usage.cost?.total??0;pi.appendUsage?.({kind:'subagent',provider:a.provider,model:a.model,usage,note:t.id});}
+      if(u){t.cost+=u.cost?.total??0;pi.appendUsage?.({kind:'subagent',provider:a.provider,model:a.model,usage:u,note:t.id});}
       if((a.provider!==t.provider||a.model!==t.model)&&a.stopReason!=='aborted'){alarm(t,`the model changed to ${a.provider}/${a.model} midway, stopped; ${LEFT}`);stop(t,'program',`the model changed to ${a.provider}/${a.model}`);}
       const cap=conf().budgetUSD;if(!(cap>0&&spent()>=cap))capTold=false;else if(!capTold){capTold=true;tell(`Subtasks have cost ${money(spent())}, over the limit of ${money(cap)}`,'warning');wake(`Subtasks have cost ${money(spent())}, over the limit of ${money(cap)}. Running ones were not stopped; see which are still worth doing. Opening new ones asks the user first.`,{urgent:true});}
       store();
@@ -205,21 +215,28 @@ ${t.task}`;
     if(t.settling)return;t.settling=true;
     try{
       const text=(await w.call('get_last_assistant_text')).text??'',stats=await w.call('get_session_stats');
-      t.cost=Math.max(t.cost,w.price?count(stats.tokens??{},w.price):stats.cost??0); // 整个会话的费用，含压缩
+      t.cost=Math.max(t.cost,stats.cost??0); // 整个会话的费用，含压缩
       if(t.stopping)return; // 由 stop 收尾
-      const bad=t.last?.stop==='error'?t.last.error||'the model request failed':t.last?.stop==='aborted'?'aborted':!text.trim()?'no deliverable was given':null;
-      if(text.trim()){t.round=(t.round??0)+1;t.result=path.join(runDir(root),t.id,`result-${t.round}.md`);fs.writeFileSync(t.result,text,{mode:0o600});}
+      const end=t.last?.stop,bad=end==='error'?t.last.error||'the model request failed':end==='aborted'?'aborted':end==='length'?'it hit its output limit before finishing':end&&end!=='stop'?`it ended without finishing (${end})`:!text.trim()?'no deliverable was given':null; // 只有正常说完才算交付
+      if(text.trim()){t.round=(t.round??0)+1;t.result=path.join(runDir(root),t.id,`result-${t.round}.md`);fs.writeFileSync(t.result,text,{mode:0o600});t.partial=!!bad;}
       finish(t,bad?'failed':'delivered',bad,text);
     }finally{t.settling=false;}
   }
   function finish(t,status,error=null,text=''){
     if(t.status!=='running'||t.stopping||closing)return; // 停止和关闭各自收尾
-    t.status=status;t.error=error;t.question=t.request=null;t.doing=null;t.endedAt=now();t.review=null;keep(t,status);
+    t.status=status;t.error=error;t.question=t.request=null;t.doing=null;t.endedAt=now();t.review=null;keep(t,status,error?{error}:undefined);
     const w=workers.get(t.id);clearTimeout(w?.limit);w?.abort.abort();
     // 等旧进程真正退出再放行后面的任务
     Promise.resolve(w?.close()).then(()=>{workers.delete(t.id);t.pid=null;pump();});
     if(status==='delivered')wake(`${label(t)} delivered (${t.model}, ${fee(t)}). Check it, then record accepted or rejected with ensemble_review; if the user said not to review yet, leave it.${(t.decided??[]).map(x=>'\n'+x).join('')}\nResult file: ${t.result}\n---\n${clip(text,8000)}`,{done:t,short:`${label(t)} delivered (${t.model}, ${fee(t)})\n${line(text.split('\n').find(x=>x.trim()),160)}`});
-    else if(status==='failed'){tell(`${label(t)} failed: ${error}`,'warning');wake(`${label(t)} failed: ${error}\nUse ensemble_send to let it continue, or reassign it.`,{done:t,short:`${label(t)} failed: ${line(error)}`});}
+    else if(status==='failed'){tell(`${label(t)} failed: ${error}`,'warning');wake(`${label(t)} failed: ${error}${text.trim()?`\nThe last text it wrote is not a deliverable: ${t.result}`:''}\n${advice(t,error)}`,{done:t,short:`${label(t)} failed: ${line(error)}`});}
+  }
+  // 失败后有哪几条路；额度用完时把名单一起给出，换不换由主会话定
+  function advice(t,error){
+    if(t.last?.stop==='length')return'Thinking counts towards that limit. Use ensemble_send to let it continue, or open a new one with a smaller task or a lower thinking level.';
+    if(!DRAINED.test(error))return'Use ensemble_send to let it continue, or reassign it.';
+    const name=t.provider+'/'+t.model,other=listedNow().filter(x=>x!==name);
+    return`This looks like a quota or rate limit. ${other.length?`Continue it later with ensemble_send, or, if one of the other listed models suits the task, open it again with that one. Models of the same provider may share the limit. First check what this task already changed.\n${models(name)}`:'No other listed model is available: continue it later with ensemble_send, or ask the user.'}`;
   }
   function exit(t,w,x){if(workers.get(t.id)===w&&t.status==='running'&&!t.stopping&&!closing)finish(t,'failed',x.why);}
   // by：谁停的；why：为什么。同时来两次时记第一次
@@ -263,11 +280,18 @@ ${t.task}`;
     const cap=s.budgetUSD?`, limit ${money(s.budgetUSD)}`:'',unknown=state.tasks.some(t=>t.unpriced)?', not counting unknown prices':'';
     return`${rows.join('\n')||'No tasks yet.'}\nUp to ${s.parallel} at a time; subtasks cost ${money(spent())} at API prices${unknown}${cap}. ${bill({tasks:state.tasks,leaders:state.leaders})}.`;
   }
-  function models(){
+  const about=m=>[priced(m.cost)?`$${m.cost.input} in, $${m.cost.output} out per million tokens`:'price unknown',m.maxTokens&&`at most ${m.maxTokens} output tokens per reply, thinking included`].filter(Boolean).join('; ');
+  function models(except){
     const k=known(),listed=Object.keys(k),all=usable();
-    const price=m=>{const c=priceOf(m.provider+'/'+m.id,m.cost);return c?`$${c.input} in, $${c.output} out per million tokens`:'price unknown';};
-    const pool=listed.length?all.filter(m=>listed.includes(m.provider+'/'+m.id)):all.filter(m=>m.provider===ctx.model?.provider);
-    return`Models you can use directly (any other asks the user first):\n${pool.map(m=>{const n=m.provider+'/'+m.id;return`- ${n}: ${price(m)}${k[n]?.note?'; '+k[n].note:''}`;}).join('\n')||'- none'}`;
+    const pool=(listed.length?all.filter(m=>listed.includes(m.provider+'/'+m.id)):all.filter(m=>m.provider===ctx.model?.provider)).filter(m=>m.provider+'/'+m.id!==except),gone=listed.filter(x=>!all.some(m=>m.provider+'/'+m.id===x));
+    const row=m=>{const n=m.provider+'/'+m.id,x=k[n]??{},ok=levelsOf(n),able=canThink(m);return`- ${n}: `+[x.good&&`good for: ${line(x.good)}`,x.avoid&&`not for: ${line(x.avoid)}`,x.note&&line(x.note),`thinking levels: ${(ok?ok.filter(l=>able.includes(l)):able).join(', ')||'none usable, the list needs correcting'}`,about(m)].filter(Boolean).join('; ');};
+    return`Models you can use directly (any other model or level asks the user first):\n${pool.map(row).join('\n')||'- none'}${gone.length?`\nListed but not available now: ${gone.join(', ')}`:''}`;
+  }
+  // 费用上限管不到没有价格的模型，说一声
+  function unpriced(){
+    const cap=conf().budgetUSD,k=Object.keys(known());if(!(cap>0))return;
+    const none=usable().filter(m=>k.length?k.includes(m.provider+'/'+m.id):m.provider===ctx.model?.provider&&m.id===ctx.model.id).filter(m=>!priced(m.cost)).map(m=>m.provider+'/'+m.id);
+    if(none.length)tell(`The cost limit of ${money(cap)} does not count ${none.join(', ')}: Pi has no price for it`,'warning');
   }
 
   // ---- 主会话的工具 ----
@@ -277,14 +301,15 @@ ${t.task}`;
     if(!enabled())throw Error('Ensemble is off. Ask the user to run /ensemble on');
     if(write&&!claim())throw Error(`Another session (process ${state.owner.pid}) is in charge of subtasks; this one can only view`);
   }
-  let registered=false;
+  let registered=false,menu;
   function tools(){
-    if(registered)return;registered=true;const str=d=>({type:'string',description:d}),arr=d=>({type:'array',items:{type:'string'},description:d}),obj=(properties,required=[])=>({type:'object',properties,required});
+    const text=Object.keys(known()).length?models():'This project has no model list. Without model and level, a subtask runs on the model and thinking level of this session.';
+    if(registered&&menu===text)return;const first=!registered;registered=true;menu=text;const str=d=>({type:'string',description:d}),arr=d=>({type:'array',items:{type:'string'},description:d}),obj=(properties,required=[])=>({type:'object',properties,required});
     pi.registerTool({name:'ensemble_start',label:'Start subtask',
-      description:'Open a subtask and return right away without waiting for it; you are notified automatically when it finishes, asks something or raises an alert. It cannot see this conversation, so state the goal, background, limits and what counts as done. For work inside the project that fits the plan, decide yourself and open it without asking the user; ask first when the risk is high.',
+      description:'Open a subtask and return right away without waiting for it; you are notified automatically when it finishes, asks something or raises an alert. It cannot see this conversation, so state the goal, background, limits and what counts as done. For work inside the project that fits the plan, decide yourself and open it without asking the user; ask first when the risk is high.\n\n'+menu,
       promptSnippet:'Open subtasks that handle independent work in parallel',
-      promptGuidelines:['Before you start work that takes several steps, consider which parts can be done independently and which results someone other than their author should check, and open those with ensemble_start without waiting for the user to ask. Do small or tightly coupled changes yourself. When the user adds work along the way, consider this again for the new part. In your final report, say which parts nobody but their author has checked.','After opening a subtask with ensemble_start, carry on with the user or other work. When nothing else is left, end your turn: that is how to wait, and a notice starts your next turn. Do not use sleep or polling; it only holds up the notices.','Check each subtask result yourself, then record accepted or rejected with ensemble_review. A subtask saying it is done does not mean it passed.','Ensemble notices and ensemble_* tools use English; keep replying to the user in the language the user uses.'],
-      parameters:obj({title:str('Short title'),task:str('The complete task description'),model:str('provider/model; defaults to the current model'),level:{type:'string',enum:['off','minimal','low','medium','high','xhigh','max'],description:'Thinking level; defaults to that of this session'},writes:arr('Files or directories it is expected to change, relative to the project root. Tasks that would change the same place are queued automatically'),after:arr('IDs of prerequisite tasks. It starts only after you have accepted all of them'),again:{type:'boolean',description:'Set to true only if you really want to open an identical task again'}},['title','task']),
+      promptGuidelines:['Before you start work that takes several steps, consider which parts can be done independently and which results someone other than their author should check, and open those with ensemble_start without waiting for the user to ask. Do small or tightly coupled changes yourself. When the user adds work along the way, consider this again for the new part. In your final report, say which parts nobody but their author has checked.','For each ensemble_start, choose the model and thinking level by how hard the task is and what a mistake would cost, and use a cheaper one when it is good enough. To check work, prefer a listed model other than the one that did it. When a result is not good enough, first see whether the task was unclear; if it was not, open it again with a stronger model or a higher level.','After opening a subtask with ensemble_start, carry on with the user or other work. When nothing else is left, end your turn: that is how to wait, and a notice starts your next turn. Do not use sleep or polling; it only holds up the notices.','Check each subtask result yourself, then record accepted or rejected with ensemble_review. A subtask saying it is done does not mean it passed.','Ensemble notices and ensemble_* tools use English; keep replying to the user in the language the user uses.'],
+      parameters:obj({title:str('Short title'),task:str('The complete task description'),model:str('provider/model, from the list in the description'),level:{type:'string',enum:LEVELS,description:'Thinking level, one the list allows for that model'},writes:arr('Files or directories it is expected to change, relative to the project root. Tasks that would change the same place are queued automatically'),after:arr('IDs of prerequisite tasks. It starts only after you have accepted all of them'),again:{type:'boolean',description:'Set to true only if you really want to open an identical task again'}},['title','task']),
       async execute(_i,p){
         guard();
         if(mustCheck){mustCheck=false;return say(`Not opened yet: the context was just compacted or this session just took over. Check the actual records below, make sure this is not a repeat, then call again:\n${table()}`);}
@@ -292,17 +317,18 @@ ${t.task}`;
         if(kept)return say(`${label(kept)} is identical and was stopped by the user; not opened again. If the user wants it, continue it with ensemble_send, which asks them first.`);
         const same=state.tasks.find(t=>t.task.trim()===p.task.trim()&&!['failed','stopped'].includes(t.status)&&t.review!=='rejected');
         if(same&&!p.again)return say(`${label(same)} is identical (${NAMES[same.status]}); not opened again.`);
-        const after=list(p.after);after.forEach(need);const m=await pick(p.model);
-        const t={id:'T'+String(state.tasks.length+1).padStart(3,'0'),title:p.title,task:p.task,provider:m.provider,model:m.id,level:p.level??pi.getThinkingLevel?.()??null,strict:!!p.level,writes:list(p.writes).map(x=>relative(root,x)),after,status:'queued',review:null,alerts:[],notes:[],cost:0,createdAt:now()};
+        const after=list(p.after);after.forEach(need);const got=await pick(p.model,p.level);if(got.ask)return say(got.ask);const{m,level}=got;
+        const t={id:'T'+String(state.tasks.length+1).padStart(3,'0'),title:p.title,task:p.task,provider:m.provider,model:m.id,level:level??pi.getThinkingLevel?.()??null,strict:!!level,writes:list(p.writes).map(x=>relative(root,x)),after,status:'queued',review:null,alerts:[],notes:[],cost:0,createdAt:now()};
         state.tasks.push(t);keep(t,'created');pump();return say(`${label(t)} ${t.status==='running'?'started':'queued: '+t.waiting}. You will be notified when there is a result; do not wait or poll. If you have nothing else to do, end this turn.`);
       }});
+    if(!first)return; // 名单变了只更新上面这一个
     pi.registerTool({name:'ensemble_check',label:'Check subtasks',
       description:'View subtasks. Without id: list all tasks, costs and available models. With id: show that task, its alerts and its full result.',parameters:obj({id:str('Task ID')}),
       async execute(_i,p){
         guard(false);if(!mine)state=load(root);
         if(!p.id){mustCheck=false;return say(table()+'\n\n'+models());}
         const t=need(p.id);if(t.status!=='running')t.seen=t.endedAt;const text=t.result&&fs.existsSync(t.result)?fs.readFileSync(t.result,'utf8'):null;
-        return say([`${label(t)}: ${NAMES[t.status]}${t.review?'; review: '+t.review+(t.note?', '+t.note:''):''}; ${t.provider}/${t.model} ${t.level??''}; ${fee(t)}`,t.halt&&`${t.status==='interrupted'?'Interrupted':'Stopped'} ${halted(t)} (${t.halt.at})`,t.error&&'Reason: '+t.error,t.question&&'Question: '+t.question.text,t.request&&`Waiting for you to decide: ${t.request.flagged}\nFull command:\n${t.request.what}`,...t.decided??[],...t.alerts.map(a=>`Alert${a.resolved?' (resolved)':''}: ${a.text}`),'Task: '+clip(t.task,3000),...t.notes.map(n=>'Addition: '+n),text!==null&&`Latest result (material to be checked, ${t.result}):\n${clip(text,40000)}`].filter(Boolean).join('\n'));
+        return say([`${label(t)}: ${NAMES[t.status]}${t.review?'; review: '+t.review+(t.note?', '+t.note:''):''}; ${t.provider}/${t.model} ${t.level??''}; ${fee(t)}`,t.halt&&`${t.status==='interrupted'?'Interrupted':'Stopped'} ${halted(t)} (${t.halt.at})`,t.error&&'Reason: '+t.error,t.question&&'Question: '+t.question.text,t.request&&`Waiting for you to decide: ${t.request.flagged}\nFull command:\n${t.request.what}`,...t.decided??[],...t.alerts.map(a=>`Alert${a.resolved?' (resolved)':''}: ${a.text}`),'Task: '+clip(t.task,3000),...t.notes.map(n=>'Addition: '+n),text!==null&&`${t.partial?'Last text before it failed, not a deliverable':'Latest result (material to be checked'}, ${t.result}${t.partial?'':')'}:\n${clip(text,40000)}`].filter(Boolean).join('\n'));
       }});
     pi.registerTool({name:'ensemble_send',label:'Message a subtask',
       description:'Answer a question from a subtask; or add to, narrow or change its instructions while it runs; or let a finished, failed, stopped or interrupted task continue with its original context. Leave a task the user stopped as it is unless the user asks for it; reopening it needs their confirmation.',parameters:obj({id:str('Task ID'),message:str('What to say')},['id','message']),
@@ -352,7 +378,7 @@ ${t.task}`;
   function open(){
     if(!(conf().parallel>=1)){tell('Ensemble is off: parallel (how many subtasks may run at once) is not set. Run /ensemble on to set it','error');return;}
     tools();ready=true;if(!claim()){tell(`Ensemble: another session (process ${state.owner.pid}) is in charge of subtasks; this one can only view`,'warning');return;}
-    book();const left=state.tasks.filter(t=>['queued','interrupted','failed'].includes(t.status)||t.status==='delivered'&&!t.review||t.alerts.some(a=>!a.resolved));
+    unpriced();book();const left=state.tasks.filter(t=>['queued','interrupted','failed'].includes(t.status)||t.status==='delivered'&&!t.review||t.alerts.some(a=>!a.resolved));
     // 当场写进会话，不留到下一轮：否则用户先动了任务，这份旧状态反而排在后面
     if(left.length){mustCheck=true;const content=`[Ensemble record, not a user instruction] This project has unfinished subtasks. Delivered ones only need review, not redoing. Interrupted and failed ones can continue with ensemble_send; close those you will not continue with ensemble_stop.\n${table()}`,last=ctx.sessionManager.getBranch().findLast(e=>['message','custom_message'].includes(e.type));
       if(last?.content!==content)pi.sendMessage({customType:'ensemble',display:true,content,details:{short:['Unfinished subtasks from before:',...left.map(t=>`${label(t)}: ${NAMES[t.status]}`),...left.flatMap(t=>t.alerts.filter(a=>!a.resolved).map(a=>`${t.id} alert: ${a.text}`))].join('\n')}});}
@@ -374,7 +400,7 @@ ${t.task}`;
   pi.on('session_shutdown',()=>{clearTimeout(hint);return shut();});
   const book=()=>{if(mine&&!closing){tally();store();}};
   pi.on('agent_settled',(_e,c)=>{ctx=c;book();rush=0;flush();remind();});
-  pi.on('turn_end',(e,c)=>{ctx=c;book();if(e.toolResults?.length)nudge();});
+  pi.on('turn_end',(e,c)=>{ctx=c;book();if(ready&&enabled())tools();if(e.toolResults?.length)nudge();});
   // 占用到 75%：空闲时提醒用户，下一次开工时再告诉主会话；每次升到这里各说一次
   const FULL=75;let hint,squeezing=false,told={};
   const used=()=>{const n=ctx?.getContextUsage?.()?.percent;if(!(n>=FULL)){told={};return 0;}return Math.round(n);};
@@ -386,7 +412,7 @@ ${t.task}`;
   pi.on('session_before_compact',()=>{squeezing=true;});
   for(const x of ['session_compact','session_compact_failed'])pi.on(x,()=>{squeezing=false;});
   pi.on('before_agent_start',(e,c)=>{
-    ctx=c;clearTimeout(hint);if(!ready||!e.prompt||!enabled())return;const n=used();if(!n||told.lead)return;told.lead=true;
+    ctx=c;clearTimeout(hint);if(!ready||!enabled())return;tools();if(!e.prompt)return;const n=used();if(!n||told.lead)return;told.lead=true;
     return{message:{customType:'ensemble',display:true,content:`[Ensemble reminder, not a user instruction] Context is ${n}% full. If a long task comes next (lots to read or many steps), do not start yet: ask the user to run ${how()} and begin after that. Do short things as usual.`,details:{short:`Context is ${n}% full; the model was told to hold long tasks until ${how()}`}}};
   });
   // 压缩后把实际任务记录放在摘要后面，并要求先核对一次再开新任务
@@ -414,13 +440,28 @@ ${t.task}`;
     const box=new Box(outputPad,1,t=>theme.bg('customMessageBg',t));box.addChild(new Text(`${theme.fg('customMessageLabel','[ensemble]')} ${short} ${theme.fg('dim',`(${keyHint('app.tools.expand','to expand')})`)}`,0,0));return box;
   });
   const slots=async(given,c)=>{const n=Number(given??await c.ui.input('How many subtasks may run at the same time in this project?','a whole number'));return Number.isInteger(n)&&n>=1?n:null;};
-  pi.registerCommand('ensemble',{description:'Subtasks: view | all | <id> | on | off | parallel <n> | stop <id|all> [reason] | take (take over)',handler:async(args,c)=>{
+  // 用户勾选名单：可用哪些模型、准用哪几档、适合什么。每改一处就存一处，别的项原样留着
+  async function choose(c){
+    if(c.mode!=='tui')return tell('Choosing models needs the terminal interface of Pi','warning');
+    const id=m=>m.provider+'/'+m.id,all=usable(),before=JSON.stringify(known()),listed=x=>x in known(),rank=m=>listed(id(m))?0:m.provider===c.model?.provider?1:2;
+    const rows=[...all.map(m=>[rank(m),{id:id(m),able:canThink(m),about:about(m)}]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]),...Object.keys(known()).filter(x=>!all.some(m=>id(m)===x)).map(x=>({id:x,able:[],about:'Not available in Pi now.'}))];
+    await picker(c,{rows,get:n=>listed(n)?{...known()[n],levels:levelsOf(n)??undefined}:null,set(n,x){
+      const old=settings(root).models??{},all=Object.entries(Array.isArray(old)?Object.fromEntries(old.map(k=>[k,''])):old),at=all.findIndex(e=>e[0]===n);
+      if(x&&at>=0)all[at]=[n,x];else if(x)all.push([n,x]);
+      change(root,{models:Object.fromEntries(x?all:all.filter(e=>e[0]!==n))});
+    }});
+    if(JSON.stringify(known())===before)return tell('Model list not changed');
+    const n=Object.keys(known()).length;if(ready&&enabled())tools();
+    tell(n?`Model list saved: ${n} model(s). It applies to new subtasks`:'The model list is empty. New subtasks use the model and thinking level of this session');unpriced();
+  }
+  pi.registerCommand('ensemble',{description:'Subtasks: view | all | <id> | on | off | parallel <n> | models | stop <id|all> [reason] | take (take over)',handler:async(args,c)=>{
     ctx=c;const[word,id,...more]=args.trim().split(/\s+/),op=word.toLowerCase();
     try{
       if(op==='on'){
         const s=conf();if(!(s.parallel>=1)){const n=await slots(undefined,c);if(!n)return tell('Not turned on: a whole number above 0 is needed','warning');change(root,{parallel:n});}
-        change(root,{enabled:true});open();return tell(`Ensemble is on, up to ${conf().parallel} subtasks at a time. Change that with /ensemble parallel <n>`);
+        change(root,{enabled:true});open();return tell(`Ensemble is on, up to ${conf().parallel} subtasks at a time. Change that with /ensemble parallel <n>${Object.keys(known()).length?'':'. No model list yet, so subtasks use the model and thinking level of this session; say which models they may use with /ensemble models'}`);
       }
+      if(op==='models')return await choose(c);
       if(op==='parallel'){
         const n=await slots(id,c);if(!n)return tell('Not changed: a whole number above 0 is needed','warning');
         change(root,{parallel:n});pump();return tell(`Up to ${n} subtasks at a time from now on. Running ones are not stopped`);
@@ -437,7 +478,7 @@ ${t.task}`;
         if(o&&!await c.ui.confirm('Take over subtasks in this session?',`The records say process ${o.pid} is still in charge. Make sure that session is closed first, or the two will overwrite each other.`))return;
         state=load(root);state.owner=null;store();open();return tell('This session is now in charge of subtasks');
       }
-      if(op&&!/^(view|all|t\d+)$/.test(op))return tell(`Unknown: /ensemble ${word}. Use /ensemble, all, <id>, on, off, parallel <n>, stop <id|all> or take`,'warning');
+      if(op&&!/^(view|all|t\d+)$/.test(op))return tell(`Unknown: /ensemble ${word}. Use /ensemble, all, <id>, on, off, parallel <n>, models, stop <id|all> or take`,'warning');
       if(!enabled())return tell('Ensemble is off. Run /ensemble on');
       const id1=/^t\d+$/i.test(op)?op.toUpperCase():undefined,read=()=>{if(!mine)state=load(root);return{tasks:state.tasks,leaders:state.leaders,root,mine,parallel:conf().parallel,limit:conf().budgetUSD};};read();if(id1)need(id1);
       if(c.mode==='tui')panel(c,read,{id:id1,all:op==='all',act:async(id,what)=>{try{guard();const t=need(id);if(what==='start')await userStart(t);else if((await userStop([t])).ran)tell(`Stopped: ${label(t)}. Note: ${LEFT}`);}catch(e){tell(e.message,'error');throw e;}finally{foot();}}}).catch(e=>tell(e.message,'error')); // 不等它关，主会话照常工作

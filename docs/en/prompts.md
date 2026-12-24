@@ -36,10 +36,19 @@ Check four things:
 Strictly read-only this turn—no file writes, no delegations, no config changes. Present the smallest adoption plan and rollback path, then stop.
 ```
 
+## After approving the adoption plan: apply docs only
+
+```text
+I approve the adoption plan above. Apply the documentation changes only.
+Edit only these approved files: [list of approved files]. Do not touch code, config, or data, and preserve all my uncommitted changes.
+When done, [commit locally, do not push / do not commit yet]. If anything requires touching files outside this list or expanding scope, stop immediately and ask me.
+Finish with a quick check: without reading past chat history, could a fresh session read only the project files and tell where we are, what is off limits, and what comes next? Report the changed files and check result, then stop.
+```
+
 ## Evaluating a rule upgrade
 
 ```text
-Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v3.1.0] to [target version, e.g. v4.0.0].
+Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v4.0.0] to [target version, e.g. v4.1.0].
 Check four things:
 1. Rule diffs: compare the original snapshot, target snapshot, and local habits. If you find "same ID, different text" (same version label, locally edited text), flag it and stop—do not overwrite.
 2. Personal preferences entry: check whether our entry file includes the "read adopted personal preferences" line—otherwise old copies will not find them.
@@ -82,4 +91,44 @@ Take over as Lead for [Project Name] in read-only mode first (switching AI tabs 
 4. Withdrawn or deferred: [rejected/paused options not to resurrect]
 5. Still unknown: [unverified items]
 Report what you verified and suggest the next step; wait for my confirmation before acting.
+```
+
+## Changing Lead: send to the outgoing Lead
+
+```text
+I am handing off the Lead role for [Project Name]. Stop delegating immediately and stop all writing except the full handover snapshot, which goes to [snapshot path].
+List every item separately: in-flight tasks, open alerts, unused resume tokens (mark all paused), unique conclusions still only in chat, and uncommitted changes.
+Verify whether background processes and writes have stopped; write "unknown" for anything you cannot confirm—do not guess.
+Finish with a ready-to-send read-only kickoff prompt for the incoming Lead (if using a handover tool, add its note separately and label where each goes), then stop.
+```
+
+## Changing Lead: send to the incoming Lead
+
+```text
+I am appointing you as the new Lead for [Project Name]. Start in read-only mode (see [rules and handover snapshot paths]); wait for my confirmation after your check—do not delegate or write until then.
+List the target revision, current permissions, in-flight tasks, submitted but unreviewed reports, open risks, and your suggested next step.
+Call out separately whether the outgoing Lead has truly stopped delegating and writing, and what you still cannot verify (mark unverified items "unknown").
+Do not use any old resume tokens from the outgoing Lead until takeover is confirmed and their status is verified. Stop and wait for my confirmation.
+```
+
+## Cleaning up temporary worktrees
+
+```text
+Run a read-only inventory of temporary worktrees to clean up in [Project Name]. Return a checklist only—do not delete, move, or kill anything; wait for my item-by-item approval.
+Exclude the main long-lived worktree and anyone else's folders. For each temporary worktree, list:
+1. Path, branch, and current revision (commit ID);
+2. Who is still using it (processes, terminals, editors, or active tasks; write "unknown" if unverified);
+3. Uncommitted changes, untracked files, and `.gitignore`d files;
+4. Any unique logs or evidence that must be kept;
+5. How you will back them up outside the tree and independently verify they restore cleanly.
+Stop after the checklist and wait for my item-by-item approval.
+```
+
+## Prompt the Lead for a retrospective
+
+```text
+Run a quick retrospective on [this piece of work / this stage]. Propose only—do not write files or send anything out.
+Answer three questions: where did we waste effort, which practice should change or be removed, and what is worth keeping?
+For any suggestion, state what happened, the impact, the smallest change, and what would show the change was wrong; look to cut or shorten before adding.
+If nothing needs changing, say so directly without padding. Wait for my decision.
 ```

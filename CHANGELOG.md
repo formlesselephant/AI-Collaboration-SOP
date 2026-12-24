@@ -1,11 +1,27 @@
 # 可移植包版本记录
 
-## 未发行
+## 4.1.0 · 给子任务选模型，主会话主动复盘
 
-- **可以从 GitHub 直接安装 [Ensemble 插件](pi-ensemble/USE.md#安装)**：`pi install git:github.com/formlesselephant/AI-Collaboration-SOP`，不用每次启动都带 `-e`。`v4.0.0` 及更早的版本没有这个安装文件，指定这些版本安装不会出现插件。插件代码没有变。
+[GitHub Release v4.1.0](https://github.com/formlesselephant/AI-Collaboration-SOP/releases/tag/v4.1.0) · `ai-sop/` 树 `4a3f6ebfe79a818d8bc3a6f92dada122dccc83d1`；发行提交和其他核对值见发行页。上一版是 `v4.0.0`。执行包只新增两条规则，不用迁移；变化较大的是可选插件，更新前先看下面三条。
+
+- **可以从 GitHub 直接安装 [Ensemble 插件](pi-ensemble/USE.md#安装)**：`pi install git:github.com/formlesselephant/AI-Collaboration-SOP`，不用每次启动都带 `-e`。`v4.0.0` 及更早的版本没有这个安装文件，指定这些版本安装不会出现插件。
+- **插件可以给子任务选模型和思考等级**：运行 `/ensemble models`，在浮窗里勾选准用的模型和等级，见[模型名单](pi-ensemble/USE.md#模型名单)。模型、等级和价格都从 Pi 读；主会话按任务从名单里选，用没批准的模型或等级会先问你。
+- **插件的其他改动**
+  - 回复没说完就被截断、或没有正文的，记为失败，不能核收。
+  - 额度用完或限流时，失败通知附上名单里的其他模型，不自动换。
+  - 两个浮窗的颜色更一致。
+- **升级插件前先看这三条**
+  - **手写的 `price` 不再使用**，价格只看 Pi 的。Pi 没有价格的模型显示 `price unknown`，费用上限管不到它，启用时会提醒。
+  - 用户主目录里的设置不再影响下面的项目。靠它启用的项目，要各自运行一次 `/ensemble on`。
+  - 名单里没写等级的模型，主会话每次要自己选一档。
+  - 固定版本和退回旧版的办法，见[升级和退回](pi-ensemble/USE.md#升级和退回)。
+- **还没有用真实模型试过**：上面这些插件改动只做过自动测试和非作者复核，浮窗颜色的小改没经别人检查。作者在自己的 Pi 上打开过勾选界面，没有派工。
 - **新增两篇说明**：架构介绍（[中文](docs/zh-CN/architecture.md) · [English](docs/en/architecture.md)）和设计哲学（[中文](docs/zh-CN/philosophy.md) · [English](docs/en/philosophy.md)），只作解释，不改规则。
+- **执行包新增“主动复盘与改进建议”**：主会话做完一块工作或阶段收尾时，不等提醒就回看一次；改本项目要用户批准，告诉维护者要再问一次。见[协作规则第 4 节](ai-sop/COLLABORATION_SOP.md)，首页和控制台模板各补一句。不增加权限、模板或表格；还没有在真实项目里验证。
+- **手册补回“复盘与改进”**（[中文](docs/zh-CN/improve.md) · [English](docs/en/improve.md)）：改写 `v4.0.0` 手册时丢了这一篇。现在写明主会话怎样主动提建议、谁批准、怎样向公开仓库反馈，以及什么时候该停止加流程。提示词卡片新增五张：批准接入后只落实文档、换负责人两张、清理临时工作树、提醒复盘。
+- **执行包新增“按任务选模型和思考等级”**：看任务难度和出错的代价选，名单外的先问用户；没有名单时用主会话自己的，换提供商先问。见[协作规则第 2 节](ai-sop/COLLABORATION_SOP.md)。手册各补一节“子任务用什么模型”（[中文](docs/zh-CN/playbook.md#5-子任务用什么模型) · [English](docs/en/playbook.md#which-model-should-a-subtask-use)）。还没有在真实项目里验证。
 
-执行包 `ai-sop/` 没有变。
+执行包 `ai-sop/` 只有上面这两处改动，加上文件里的版本号。安装文件、架构介绍和设计哲学在 `v4.0.0` 发行后已先放到公开仓库，这次一起编入版本。怎样升级见[接入与升级](docs/zh-CN/adopt-and-upgrade.md)。
 
 ## 4.0.0 · 主会话直接派工、个人偏好与更轻的接法
 

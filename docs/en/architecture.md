@@ -2,7 +2,7 @@
 
 **English** · [简体中文](../zh-CN/architecture.md) · [Handbook](README.md) · [Philosophy](philosophy.md) · [Quick Start](start.md) · [Portable Rules (`ai-sop/`)](../../ai-sop/README.md)
 
-This document answers one question: **what Ensemble is today, how it operates, why it is designed this way, and where it does not fit.** It is written for `v4.0.0` and is explanatory only; the formal rules live in [`ai-sop/`](../../ai-sop/README.md) (in Chinese).
+This document answers one question: **what Ensemble is today, how it operates, why it is designed this way, and where it does not fit.** It is written for `v4.0.0` and is explanatory only. It does not cover the two rules added in `v4.1.0`: [looking back without being asked](improve.md) and [choosing a model per task](playbook.md#which-model-should-a-subtask-use). The formal rules live in [`ai-sop/`](../../ai-sop/README.md) (in Chinese).
 
 ---
 
@@ -179,7 +179,7 @@ If you use **Pi (requires 1.11.0)**, you can separately install and manually ena
 - **Mistake-prevention guardrails:** Intercepts ten common categories of high-risk subtask actions (deleting hard-to-recover content, committing, publishing, sending data out, touching secrets, reading/writing outside the project, changing global environments, killing processes by name, changing Git hooks, and running freshly downloaded code), sending them to the Lead first and popping up a dialog for you only when risk is too high. It also blocks pure `sleep` idle waits by the Lead while subtasks are running, and blocks reopening a task you manually stopped without your consent.
 - **Compaction and cost reminders:** Prompts you to compact manually at 75% context usage (suggesting [Smart Compact](integrations/pi.md) if installed, or Pi's built-in compaction otherwise) and reminds the Lead after compaction to re-read the project's three entry files. Supports per-project subtask spending caps (`budgetUSD`) and total project cost tracking.
 
-> **Validation scope:** The `v4.0.0` plugin has not been used to launch subtasks with a real model; midway requirement changes, waiting on an earlier task, same-file queuing, and spending caps currently have automated tests only. See [what has been verified](integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
+> **Validation scope:** The `v4.0.0` plugin has launched only three subtasks with a real model, in one small project; features added since, such as model selection, have not been tried with one. Midway requirement changes, waiting on an earlier task, same-file queuing, and spending caps currently have automated tests only. See [what has been verified](integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
 
 **What the plugin explicitly cannot do (honest boundaries):**
 
@@ -201,7 +201,7 @@ Ensemble does not aim for "zero friction" or "absolute security." It makes delib
 |---|---|---|
 | **Four-layer decoupling + single project entry** | General rules, personal habits, project red lines, and tools evolve and roll back independently; always-read entries stay lean | Initial setup takes a little time to pin versions, entry points, and local exceptions |
 | **Direct Lead delegation + two-tier high-risk gating** | You stop relaying every subtask while keeping final say on high-risk actions | The program will not catch a Lead's bad first-tier judgment; stricter setups must explicitly set "ask me before delegating" |
-| **Mistake-prevention guardrails instead of a heavy sandbox** | Lightweight, low barrier, no rigid container environment required | Not strong security isolation—cannot stop actions hidden inside scripts, lingering background jobs, or semantic workarounds; the `v4.0.0` plugin has not yet delegated with a real model |
+| **Mistake-prevention guardrails instead of a heavy sandbox** | Lightweight, low barrier, no rigid container environment required | Not strong security isolation—cannot stop actions hidden inside scripts, lingering background jobs, or semantic workarounds; with real models, it has only been tried in small projects |
 | **Dual acceptance + non-author review on high-risk work** | Cuts the risk of "process finished, problem unsolved" and author blind spots | Costs an extra independent session's time and budget; models from the same family can still share blind spots, and this is not third-party certification |
 | **Adaptive handoff + full records read on demand** | No forced disruption by a fixed compaction counter while facts are clear, and no context bloat from irrelevant history | Depends on the Lead faithfully re-checking primary records after compaction; missing signposts in always-read entries can cause missed reads |
 
