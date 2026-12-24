@@ -1,133 +1,85 @@
-# Ready-to-Use Prompt Cards
+# Prompt Cards (Ready to Copy)
 
-**English** · [简体中文](../zh-CN/prompts.md) · [← Adopt & Upgrade](adopt-and-upgrade.md) · [Handbook](README.md) · [Next: Output Examples →](examples.md)
+**English** · [简体中文](../zh-CN/prompts.md) · [← Walkthrough](walkthrough.md) · [Handbook](README.md) · [Next: Daily Playbook →](playbook.md)
 
-**Idea:** You state the goal, boundaries, and stopping point; detailed checklists stay inside `ai-sop/` for the AI to read directly. Each card below keeps the essential hard guardrails while requiring only 1–2 bracketed fields.
-
----
-
-## Adopting in an Existing Project
-
-### Step 1: Read-only audit (zero file changes)
-> Send to: **The target project's Lead session**
-
-```text
-Run a read-only diagnostic on this project to evaluate whether adopting AI-Collaboration-SOP would help.
-Reference rules path: [paste ai-sop/ directory path, or pinned version and commit ID]
-
-First read the README, Collaboration SOP, and PROJECT template at that path, then inspect this project in read-only mode:
-1. Inventory our existing entry docs, progress trackers, and decision records. If there is no project history yet, note the real starting point—do not initialize Git or invent history.
-2. Where history exists, trace one completed task and one active task along "goal -> decision -> version -> evidence -> next step," and identify the 1–3 concrete gaps hurting handoffs.
-3. Recommend minimal changes: what to keep as-is, what to adjust, and what to skip (recommending zero changes is fine if current records suffice).
-4. If this project involves research or modeling, check from existing docs only whether experiments trace cleanly to versions, baselines, controls, and counterexamples (do not open raw datasets, model weights, or private logs).
-
-Strictly read-only: do not write files, commit, run project commands, use the network, delegate work, or inspect other projects.
-Deliver a concise plan, rollback note, and at most 3 questions that truly need my decision, then stop.
-```
-
-### Step 2: Apply approved doc changes
-> Send to: **The same Lead session** (keep only the option you approve in each bracket)
-
-```text
-I approve the initial documentation changes limited strictly to: [list approved files and edits].
-Adoption mode: [reference selected clauses only / copy the verified ai-sop/ snapshot from the approved commit and record version + exceptions outside the package / organize local entry docs only].
-Git permission: [do not commit / commit only the approved doc files locally, do not push].
-
-Guardrails: keep stricter local rules, active task briefs, and frozen history intact; do not edit source code, configs, data, or models; do not run tests, training, or real delegations; do not modify the upstream SOP repo.
-After editing, check relative links and run paper walkthroughs for both "fresh handoff" and "failed handoff" (label as paper-only, not live runs), then report actual diffs, rollback point, and next step.
-```
+Every card is a standalone code block so copying never brings `>` quote bars. **Replace every `[...]` placeholder before sending—never run unfilled templates.**
 
 ---
 
-## Inventorying and Resuming a Paused Batch
-
-> **Quick rule of thumb:** If a task ever entered formal `Blocked`, changed worker, changed baseline/scope, or originated under `v3.0.2`, always pick **[new round or successor brief]**—never an in-place resume token. Already-frozen reports go straight to review without issuing a new execution order.
-
-### Step 1: Read-only inventory (no need to upgrade SOP first)
-> Send to: **Project Lead session**
+## Deep-Dive First, No Edits Yet (Zero Setup)
 
 ```text
-Run a read-only inventory of this paused batch so I can decide what to reuse and what to re-run.
-Scope: [batch name or task list]
-
-Check each item against ai-sop/COLLABORATION_SOP.md §3.5 using only authorized docs and observable state (mark anything you cannot verify as "unknown"—never guess):
-1. Surface any unresolved alerts, revocations, or formal blockers first.
-2. For each task/round, list: original rules version and entry, dispatch/claim evidence, actual breakpoint, whether deliverables are frozen and verifiable, and whether prior writers and environments are confirmed stopped.
-3. Assess output reuse and worktree reuse separately, then classify each item as: needs check / ready to review / eligible for single-use resume / needs new round / do not restart.
-4. State the minimal unblock criteria, next owner, and the single safest item to move forward first.
-
-Strictly read-only: do not write files, delegate work, wake old tabs, or clean up directories. Stop here for my item-by-item decision.
+Hold off on editing or creating any files for now.
+My goal is [one sentence on the problem to solve], and my hard limits are [off-limits areas].
+Challenge my assumptions first and ask only questions that change direction, scope, or trade-offs. If you see a simpler approach or a real flaw, say so directly.
+I can skip or stop anytime. Once clear, give me your recommendation and trade-offs, then wait for my call.
 ```
 
-### Step 2: Resume one approved item at a time
-> Send to: **Project Lead session**
+## Lightest Kickoff for a Small Project (One Owner + One AI)
 
 ```text
-For [project/task/round], I confirm [scope of pause lifted and blocker-resolution evidence] and choose [single-use in-place resume / new round or successor brief].
-First re-verify blockers, stopped-writing evidence, old-token status, environment occupancy, and effective permissions within authorized scope:
-- If conditions fail, if a formally Blocked round was mistakenly marked for in-place resume, if prior side effects are unclear, or if authorization is missing, stop and report the gap instead of generating an execution prompt.
-- If all conditions hold, reply with a complete ready-to-forward kickoff prompt (or single-use resume token) that protects prior evidence and do-not-write paths, and tell me how to verify the first actual result.
-
-Do not send it on my behalf, write files, or move/delete worktrees.
+Act as the Lead for [Project Name]. This is a small solo project—skip task folders and the full adoption form.
+Step 1 is read-only: check the repo root, existing decisions, and the Collaboration Rules (at [file path, or "pasted below"]; read only Section 1, and item 4 under "主动分工与阶段队列" in Section 2) without editing files.
+Then record three things in [existing notes/README path]: which rules we adopted, key decisions, and what a fresh session reads first.
+Make only approved edits. Ask me before: deleting or overwriting anything hard to recover; committing, pushing, or releasing; sending anything out; using credentials or payments; reading or writing files outside the project; changing global config. Report what you see and suggest the first step.
 ```
 
----
-
-## Evaluating an SOP Upgrade
-
-### Step 1: Read-only three-way comparison
-> Send to: **Lead session of an already-adopted project**
+## Adopting in an existing project
 
 ```text
-A new version of AI-Collaboration-SOP is out. Please evaluate in read-only mode whether this project should upgrade.
-Target release & source: [version + pinned commit ID / path + ai-sop tree ID]
-
-Compare "original upstream -> target version -> our current local setup" per ai-sop/COLLABORATION_SOP.md §3.5 (if our original upstream version is untraceable, mark unknown and do not recommend overwriting):
-1. List substantive changes, conflicts with local customizations, and changes that do not affect us.
-2. Recommend: defer / selective adoption / full package upgrade next batch / temporary coexistence (keep stricter local rules; if tightened safety rules hit a live risk, flag pausing the risky action immediately).
-3. Outline minimal file changes, verification counterexamples for both old and new tasks, and the rollback point.
-
-Strictly read-only: no file writes, commits, network calls, or delegations. Reply here and stop.
+Evaluate in read-only mode adopting Ensemble in [Project Name] without editing any files yet.
+Check four things:
+1. Rules vs. local habits: compare the current project setup against the target rules; list the smallest safe changes and local constraints to preserve.
+2. Lead behavior: verify our entry file makes the Lead check alerts first, distinguish "keep going / need decision / done," and start in-plan tasks directly when a delegation tool is available.
+3. Personal preferences entry: if we plan to use preferences, check whether our entry file includes the "read adopted personal preferences" line.
+4. In-flight work: list active or paused tasks and confirm adoption will not silently alter them.
+Strictly read-only this turn—no file writes, no delegations, no config changes. Present the smallest adoption plan and rollback path, then stop.
 ```
 
-### Step 2: Apply approved doc switch
-> Send to: **The same Lead session**
+## Evaluating a rule upgrade
 
 ```text
-Approved to adopt [verified target version, source commit, and tree ID] for [effective batch and scope].
-Mode: [full package upgrade (replace only ai-sop/ from the approved commit, keep LICENSE, store local notes outside) / selective clauses listed below].
-Allowed edits: [list repo paths and edits]; Git permission: [do not commit / commit only approved doc files locally, do not push].
-
-First verify our existing snapshot and rollback point; stop if the baseline drifted or if active tasks still rely on a path about to be overwritten. Preserve old briefs, frozen reports, and stricter local rules; do not edit code/data or delegate tasks.
-When done, walk through the first step of one new brief and one old round (if any), then report diffs, unverified areas, and the rollback point.
+Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v3.1.0] to [target version, e.g. v4.0.0].
+Check four things:
+1. Rule diffs: compare the original snapshot, target snapshot, and local habits. If you find "same ID, different text" (same version label, locally edited text), flag it and stop—do not overwrite.
+2. Personal preferences entry: check whether our entry file includes the "read adopted personal preferences" line—otherwise old copies will not find them.
+3. Lead behavior and prior choices: check how the new rules affect existing decisions, local exceptions, and default delegation without overturning prior choices for no reason. In the new version the Lead starts tasks directly by default; ask me whether to keep the old behavior, and if so, add "ask me before starting tasks" to our project rules.
+4. In-flight or paused tasks: list active rounds and writers; swapping docs is never a resume order.
+Strictly read-only this turn—no file writes, no delegations, no config changes. Present the smallest upgrade steps and rollback path, then stop.
 ```
 
----
+## Manual-Relay Independent Review Kickoff (Only When No Tool or Switching Tools)
 
-## Handing Off the Lead Session
+> When the Lead has a delegation tool, it launches in-plan project reviews directly—you do not need this card.
 
-### To the outgoing Lead (prepare handoff)
 ```text
-Let's hand off the Lead role at this safe stopping point. Stop issuing new delegations and stop writing, then prepare a concise handover based on HANDOVER.md:
-1. Point to the full roadmap, verified outcomes, uncommitted diffs, submitted-but-unreviewed reports, open risks, and active authorization limits (mark anything unverified as unknown).
-2. Flag any unused or uncertain resume tokens.
-3. Provide a read-only startup prompt for the incoming Lead (if using a handoff tool, label the tool note and startup prompt separately).
+You are delegated as the sole [Role, e.g. Auditor AUD] for [Task ID / Round] (project [Project Name], Lead: [Lead ID], target revision: [full commit or data version]).
+Step 1 is strictly read-only: confirm this is [project root], verify the target revision, and read [trusted rules entry] plus [task brief path]. Do not create folders or write any files until all checks pass.
+Once verified, create [round output folder] exclusively (if it exists, stop immediately—never reclaim or rename). Report-write permission covers only STATUS.md and REPORT.md inside it; the subject is read-only—never edit source code, run unauthorized tests, go online, or delegate subtasks.
+If the revision mismatches, the folder exists, permissions are unclear, or work is interrupted, report in chat and stop. On urgent risk, alert in chat immediately before finishing (alert before delivery). Freeze REPORT.md (with the FROZEN final line), log its digest, a system-clock timestamp, and Submitted in STATUS.md, then stop writing.
 ```
 
-### To the incoming Lead (read-only recovery)
+## Paused-batch inventory and recovery
+
 ```text
-I am designating you as the incoming Lead for this project. Recover in read-only mode first—do not delegate or write files yet:
-1. Read the project rules entry, control board, and decision log in order, and verify the full roadmap (original goal, completed/current/upcoming stages, deferred commitments, and dependencies).
-2. Summarize: current baseline, active authorization boundaries, running and pending-review tasks, open alerts/risks, and the smallest next step.
-3. State clearly whether the outgoing Lead is confirmed stopped and which facts cannot yet be verified.
-Stop after reporting and wait for me to confirm takeover.
+Run a read-only inventory of paused batch [Batch ID] and return one scannable table:
+- Check for open red alerts first;
+- List task/round, original rules, reusable outputs, and worktree/stopped-writing status (write "unknown" if unverified—closing a tab never proves writes stopped);
+- Keep "dispatch status unknown" separate from "confirmed dispatched, claim unknown," and mark BOTH as never re-dispatch;
+- Separate items ready to review now, items needing a new round, and items needing verification.
+Strictly read-only—launch no tasks and delete nothing. Suggest the first move and stop.
 ```
 
----
+## Five-Item Short Handover (Switching AI Tabs Only, Same Owner)
 
-## Short Everyday Prompts
+> Do not use this short form if another session is still writing, tasks are in flight, or alerts are open—use the full handover snapshot instead.
 
-- **Pressure-test a big idea (single session):** *"I'm considering [idea]. Challenge my assumptions, surface alternatives, and tell me what evidence would change your recommendation. Do not edit files."*
-- **Check in a submitted report:** *"[Task ID / round] is submitted. Check alerts first, then verify the frozen report, FROZEN line, and digest, and tell me the findings, uncovered gaps, and what needs my decision."*
-- **Audit a worktree before cleanup:** *"Inventory [worktree path] in read-only mode: commits, untracked and ignored files, active processes/editors, and any unique logs to protect. Do not delete anything."*
-- **Light stage retrospective:** *"As this batch closes, briefly review four things: my relay burden, cross-session recoverability, parallel cleanliness, and any redundant fields we can delete. Suggest minimal cuts only; don't edit docs yet."*
+```text
+Take over as Lead for [Project Name] in read-only mode first (switching AI tabs only; same owner; confirmed no parallel writes, no in-flight delegations, and no open alerts).
+1. Read first: [entry, status, and decisions paths]
+2. Where we stopped: [progress, next step, decisions waiting on me, and basis confirming no other session is editing]
+3. Off limits: [hard limits and no-write areas]
+4. Withdrawn or deferred: [rejected/paused options not to resurrect]
+5. Still unknown: [unverified items]
+Report what you verified and suggest the next step; wait for my confirmation before acting.
+```

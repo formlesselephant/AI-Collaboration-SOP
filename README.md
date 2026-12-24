@@ -1,94 +1,61 @@
-# AI-Collaboration-SOP
+# Ensemble — A Framework for Long-Term Human–AI Collaboration
 
-**English** · [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md) · [Handbook](docs/en/README.md) · [Portable Rules (`ai-sop/`)](ai-sop/README.md)
 
-**Keep AI-assisted work handoff-ready and verifiable—starting with one long-lived session, and adding extra sessions only when they earn their keep.**
+**Goal:** Help humans and AI do valuable work at reasonable total cost—and keep it easy to continue and course-correct when people, tabs, or tools change.
 
-Even if you only ever work in a single AI session, keeping key decisions, pinned baselines, and supporting evidence in a few plain Markdown files means a fresh window tomorrow—or a compacted chat—can pick up cleanly without digging through old transcripts.
+You set the goal, boundaries, and major trade-offs. One **Lead** session tracks plans, evidence, and handoffs; short-lived sessions handle independent reviews or isolated tasks only when needed. No special agent tool or plugin is required.
 
-When a task calls for an independent check or isolated work, the same files extend naturally to short-lived sessions: one Lead session handles planning and review, workers inspect a fixed revision and leave verifiable evidence behind, and you focus on the choices that matter.
+---
 
-This is a lightweight set of working agreements and Markdown templates for software, research, and product work. It works with any AI tool and requires no background service.
+## Start with what you want to do
 
-## Try a read-only handoff check
+**Download:** Get the latest version from the [releases page](https://github.com/formlesselephant/AI-Collaboration-SOP/releases). The rules package is the `ai-sop/` folder inside.
 
-No templates to copy first. Paste this into the main AI session **in your own project**:
+| What you want right now | Start here | What you can skip |
+|---|---|---|
+| Just ask questions or discuss ideas | Talk in one chat—no setup needed | Copying `ai-sop/` or creating any files |
+| Run a small solo project with one AI session | [Quick Start](docs/en/start.md) | Task folders, dashboards, and blank forms |
+| Bring the workflow into an existing repo, or upgrade from `v3.1.0` | [Adopt & Upgrade](docs/en/adopt-and-upgrade.md) · [Prompt Cards](docs/en/prompts.md) | Rewriting old history or switching everything at once |
+| See one full review from kickoff to decision | [Walkthrough](docs/en/walkthrough.md) · [Output Examples](docs/en/examples.md) | Reading the full rule pack first |
+| Manage daily work, approvals, and parallel tasks | [Daily Playbook](docs/en/playbook.md) · [Designing AI Updates](docs/en/design-system.md) | Optional dashboards when one chat is enough |
+| Recover from disconnects, blockers, or paused work | [Recovery](docs/en/recovery.md) | Guessing or re-sending tasks |
+| Keep your working style across projects | [Blank preference template](ai-sop/templates/PREFERENCES.md) · [Real example](preferences/README.md) (not defaults) | Creating a preference file at all |
+| Optional settings for Pi | [Pi Setup](docs/en/integrations/pi.md) | Pi itself—everything works with plain files and chat |
+| Let the Lead start and collect subtasks itself (optional, needs Pi) | [Ensemble plugin](docs/en/integrations/ensemble-plugin.md) | The plugin—without it, relay prompts by hand |
 
-```text
-Run a read-only handoff check: if a new AI session took over tomorrow without our chat history, could it continue this project?
+---
 
-Follow existing project rules and my current authorization, and read approved project docs only. Pick one completed task and one in-progress task. For each, point to the goal, key decision, input version, evidence, and next step (note anything that is missing).
+## How the four layers fit together
 
-Name the single biggest obstacle to handing off work, cite the evidence, and suggest the smallest useful change—or recommend no change if current records are enough.
-Strictly read-only: reply here only. Do not write files, commit, run commands, use the network, delegate work, or inspect other projects.
-```
+- **General rules (`ai-sop/`):** Boundaries for roles, reviews, and machine load (15 portable Markdown files, currently in Simplified Chinese; version `v4.0.0`; the previous one was `v3.1.0`).
+- **Personal preferences (optional):** Your own habits—state them in one sentence or keep a small list. Never required, and never grants permissions.
+- **Project rules:** What *this* project actually adopts, any stricter limits, and local exceptions—kept in your own repo outside `ai-sop/`.
+- **Tool setup (optional):** How your AI tool implements the same rules. Missing a fancy button? Plain text works.
 
-## Pick only what fits your project
+---
 
-If one session can do the work and verify it cleanly, keep it there. Each part below can be used on its own:
-
-| What you need right now | Start here |
-|---|---|
-| Keep a single session grounded, or try your first two-session review | [Quickstart](docs/en/start.md) |
-| Follow one complete review from task brief to verdict | [Walkthrough](docs/en/walkthrough.md) |
-| Coordinate parallel work, evidence checks, dashboards, and machine load | [Daily Playbook](docs/en/playbook.md) · [Output Examples](docs/en/examples.md) |
-| Recover from disconnects, blocked starts, paused batches, or clean up worktrees | [Recovery](docs/en/recovery.md) |
-| Bring the workflow into an existing repo, or evaluate an upgrade | [Adopt & Upgrade](docs/en/adopt-and-upgrade.md) · [Prompt Cards](docs/en/prompts.md) |
-
-Browse the [English Handbook](docs/en/README.md) · [简体中文手册](docs/zh-CN/README.md) · [Portable Rules & Templates (`ai-sop/`)](ai-sop/README.md)
-
-> **Language note:** The full user handbook under [`docs/en/`](docs/en/README.md) is written in English. The portable rules package ([`ai-sop/`](ai-sop/README.md)) and [changelog](CHANGELOG.md) are currently maintained in Simplified Chinese; modern LLMs follow them reliably even in English projects.
-
-## A quick example: two accurate reviews can still hold a release
-
-Suppose an export tool is adding same-name file replacement, and you ask: **"If someone cancels mid-export, could we lose the original file?"** The Lead assigns the exact same revision to two reviewers who work independently:
-
-- **Reviewer A (traces file writes):** The exporter deletes the old file before moving the temp file into place. An interruption between those steps leaves no file at the destination.
-- **Reviewer B (checks the Cancel button and tests):** Cancel is disabled once replacement begins; existing tests only cover cancelling before writing starts.
-
-The Lead accepts both reports (`Accepted`) and still recommends pausing same-name replacement—**clicking Cancel and suffering a mid-write interruption are different failure modes.** Your next call is simply whether to authorize an isolated fault test using disposable files. See the full [Walkthrough](docs/en/walkthrough.md).
-
-## How multiple sessions hand off work
+## How tasks run (one Lead, optional short tasks)
 
 ```mermaid
 flowchart LR
-    U["You set goals & boundaries"] --> L["Lead session\nPlans, scopes & reviews"]
-    L --> A["Independent session A"]
-    L --> B["Independent session B"]
-    A --> R["Lead verifies evidence"]
-    B --> R
-    R --> D["You decide what's next"]
+    U["You (goals, limits, high-risk approvals)"] <--> L["Lead session (plans, reviews, integrates)"]
+    L -->|"Has delegation tool: starts in-plan tasks directly"| W1["Short task (review / isolated work)"]
+    U -.->|"No tool or switching tools: manual relay"| W2["Other tab / tool"]
+    W1 -->|"Frozen report + status"| L
+    W2 -.->|"Relay task ID & round"| L
 ```
 
-Arrows show responsibility, not automatic messaging. When file handoffs are authorized, each worker writes only to its own handoff location and you typically pass just the task ID back to the Lead. **Strictly read-only means zero files written**: keep and relay the full reply instead. Urgent risks are reported immediately in chat rather than waiting for a final report. Shared files do not enforce access control or start, monitor, or stop sessions.
+- **When the Lead can start subtasks itself (with an available tool):** It runs in-plan project tasks directly and asks you first only for sensitive or high-risk actions (deleting/overwriting hard-to-recover files, committing/pushing/releasing, sending data out, using credentials/payments, touching files outside the project, changing global config, or high-risk calls)—unless you gave standing approval. If a subtask runs into one of these midway, it asks the Lead first; the Lead asks you only if it judges the risk too high.
+- **When there is no delegation tool (or you switch tools):** The Lead gives you a ready-to-copy prompt to relay by hand.
+- **Closing tabs safely:** Never close a tab that holds unsaved unique conclusions. **Closing a tab does not prove writes or background jobs stopped**, and never authorizes cleanup. See [Safe closing rules](docs/en/start.md#4-when-is-it-safe-to-close-a-worker-session).
 
-## Adoption, version, and verification scope
+---
 
-- **Current release:** [**v3.1.0**](CHANGELOG.md). You can [assess paused tasks](docs/en/recovery.md) without upgrading first.
-- **Bringing it into a repo:** Borrow individual practices, or copy [`ai-sop/`](ai-sop/README.md) (14 files, including its [MIT license](ai-sop/LICENSE)) from an approved commit. Record the version, source commit, package tree ID, active scope, and local exceptions **outside** the package. Stricter project rules always take precedence; do not auto-update or switch rules mid-task.
-- **Verification scope:** Static reviews, walkthroughs, and controlled exercises covered selected scenarios. They do not prove reliable alert delivery, exclusive access to shared resources, safe worktree removal, or successful migration and rollback in a live project.
+## What is verified—and what is not
 
-<details>
-<summary>Verify a complete, committed snapshot with Git</summary>
+- **Verified:** This workflow has been used once in a real, small, new project. The optional Ensemble plugin was used in that same project and reviewed by someone other than its author.
+- **Not yet verified:** It has **not** been tested in an existing project with history.
+- **Not yet tried in the plugin:** The current version has not been used to start subtasks with a real model; its last few changes only passed automated tests and review. The plugin has never been run with Claude or Gemini. See [known limits](docs/en/integrations/ensemble-plugin.md#known-limits) and [what has been verified](docs/en/integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
 
-Run each pair in the indicated repository only if authorized. This example assumes the source `HEAD` is your approved commit and the destination uses `docs/standards/ai-sop/` (substitute your actual path):
-
-```bash
-# Source repository
-git rev-parse HEAD HEAD:ai-sop
-git --no-optional-locks status --short -uall -- ai-sop
-
-# Destination project
-git rev-parse HEAD:docs/standards/ai-sop
-git --no-optional-locks status --short -uall -- docs/standards/ai-sop
-```
-
-Compare the two **directory tree IDs**, not the repository commit IDs. With clean package directories and the same Git object format, matching tree IDs confirm identical committed contents, names, and modes. For partial adoption, check only the rules you adopted.
-
-</details>
-
-## Feedback and license
-
-Useful feedback describes a reproducible failure condition, a counterexample, and what remains uncertain—using authorized, anonymized information only (omit raw logs, accounts, private paths, and business data).
-
-The general rules, templates, and handbook are available under the [MIT License](LICENSE). Keep the copyright and permission notices with copies or substantial portions.
+Browse the [English Handbook](docs/en/README.md) · [简体中文手册](docs/zh-CN/README.md) · [Handbook Hub](docs/README.md) · [MIT License](LICENSE)

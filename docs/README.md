@@ -1,11 +1,24 @@
-# AI-Collaboration-SOP Handbook · 使用手册
+# Ensemble 手册总入口 · Handbook Hub
 
-Choose your language / 选择阅读语言：
+[中文首页](../README.zh-CN.md) · [English Home](../README.md) · [执行包 `ai-sop/`（15 件）](../ai-sop/README.md) · [个人偏好示例](../preferences/README.md)
 
-- **[English Handbook](en/README.md)** — Complete user guide in English
-- **[简体中文手册](zh-CN/README.md)** — 完整简体中文使用手册
+选你的语言进入手册。不需要一次读完，按此刻要做的事挑一页即可；**不装插件、不建空表也能直接用**。
 
-> **Portable rules package / 可移植执行包**：[`ai-sop/`](../ai-sop/README.md)（14 files, currently in Simplified Chinese）· [Changelog](../CHANGELOG.md) · [English README](../README.md) · [简体中文首页](../README.zh-CN.md)
+| 你现在要做什么 | 简体中文 | English |
+|---|---|---|
+| 手册目录与基本约定 | [中文手册目录](zh-CN/README.md) | [English Handbook](en/README.md) |
+| 第一次用 / 小项目最轻接法 | [快速上手](zh-CN/start.md) | [Quick Start](en/start.md) |
+| 已有项目接入 / 从 `v3.1.0` 升级 | [接入与升级](zh-CN/adopt-and-upgrade.md) | [Adopt & Upgrade](en/adopt-and-upgrade.md) |
+| 直接拿去用的提示词卡片 | [提示词卡片](zh-CN/prompts.md) | [Prompt Cards](en/prompts.md) |
+| 看懂一轮完整分工与审查 | [实景演练](zh-CN/walkthrough.md) | [Walkthrough](en/walkthrough.md) |
+| 日常推进、快捷确认与阶段收尾 | [日常协作指南](zh-CN/playbook.md) | [Daily Playbook](en/playbook.md) |
+| 断线、阻塞、暂停恢复与清理 | [异常与恢复](zh-CN/recovery.md) | [Recovery](en/recovery.md) |
+| 6 个场景的完整成品参考 | [成品示例集](zh-CN/examples.md) | [Output Examples](en/examples.md) |
+| 跨项目交互与状态写法 | [跨项目交互设计](zh-CN/design-system.md) | [Designing AI Updates](en/design-system.md) |
+| 用 Pi 的可选设置 | [Pi 适配说明](zh-CN/integrations/pi.md) | [Pi Setup](en/integrations/pi.md) |
+| 让主会话自己派工的插件（可选） | [Ensemble 插件](../pi-ensemble/USE.md) | [Ensemble Plugin](en/integrations/ensemble-plugin.md) |
+
+> 旧入口兼容页保留原路径：[adoption-brief.md](adoption-brief.md) · [upgrade-brief.md](upgrade-brief.md)
 
 ---
 

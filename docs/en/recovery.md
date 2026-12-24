@@ -1,75 +1,66 @@
-# Recovery, Paused Batches & Safe Worktree Cleanup
+# Recovery, Incidents, and Safe Cleanup
 
-**English** · [简体中文](../zh-CN/recovery.md) · [← Daily Playbook](playbook.md) · [Handbook](README.md) · [Next: Adopt & Upgrade →](adopt-and-upgrade.md)
+**English** · [简体中文](../zh-CN/recovery.md) · [← Daily Playbook](playbook.md) · [Handbook](README.md) · [Output Examples →](examples.md)
 
-A tab crashed, a startup check failed, a batch sat paused for a week, or you're ready to remove old worktrees—jump straight to the section that matches what happened.
+When something goes wrong, follow one rule: **stop the bleeding and verify first—never "just resend it" or assume closing a tab stopped the work.**
 
 ---
 
-## 1. Quick symptom lookup: protect state before acting
+## 1. Urgent Risk: Alert Before Delivery
 
-| What happened | What to tell the Lead | What the Lead should do |
+If you spot data loss, the wrong target, or escalating risk:
+1. **Stop right away:** halt the risky action and keep the workspace intact.
+2. **Alert directly in chat first:** name the task ID, action to stop, reason, and issue ID (e.g., `TASK/r1/E01`), and ask the user to relay to the Lead immediately.
+3. **Log in status if still authorized:** record it in `STATUS.md` if you still have safe write access; if write permission was revoked or unavailable, alert in chat only—**do not backfill**.
+
+> Files and dashboards **cannot remotely stop a running session** and never replace a direct alert in chat.
+
+---
+
+## 2. Disconnects, Dispatch Unknown, and Claim Unknown: Never Re-Dispatch
+
+When a tab goes quiet or no receipt appears, keep these two cases strictly separate—**never re-dispatch either one**:
+
+| Case | What to do | Never do |
 |---|---|---|
-| A worker tab closed with half a report left | *"Verify where `001` stopped; don't re-run yet."* | Inspect actual files, last completed step, processes, and active writers. A partial draft is never a submission. |
-| Two tabs accidentally took the same task ID | *"Pause the duplicate task and keep both folders intact."* | Never overwrite or hijack a folder. Confirm which writer stopped before picking a valid round or opening a new one. |
-| Status says submitted, but report is missing or digest mismatches | *"Verify the original artifact; don't accept on status alone."* | Check path, baseline, and digest. Never edit a digest to make a check pass. |
-| Two reviews reach opposite conclusions | *"Find the smallest evidence that separates the two explanations."* | Align revision, metrics, and trigger conditions—never settle by majority vote. Ask authorization before running new experiments. |
-| Code changed after a review finished | *"Which prior conclusions still hold?"* | Re-check only affected areas and boundaries; keep earlier conclusions tagged to their original baseline. |
-| You want every active task to stop now | *"Pause everything and report which tasks haven't stopped yet."* | Notify each running worker tab yourself first, then have the Lead verify receipts and remaining processes. Never kill processes based on file timestamps. |
+| **Dispatch status unknown** (unsure whether the prompt was ever sent) | Confirm in your own chat history first; only if confirmed **never sent**, decide whether to dispatch fresh | Never resend just because no folder appeared |
+| **Confirmed dispatched, claim & receipt unknown** | Check the original tab, folder, and processes first; do not open a duplicate round until confirmed unclaimed or safely stopped with no unsaved unique transcript | Never launch a second copy that could collide |
 
 ---
 
-## 2. How blocked starts and mid-task blockers close the loop
+## 3. Resuming Paused Batches and Formal Blockers
 
-- **Before admission passes (standard mode):** If a worker hits a wrong repo, mismatched revision, existing round folder, or missing permission, it creates no folders, writes no files, and tells you in chat to notify the Lead.
-- **Blocked after file handoff starts (`Blocked`):** The worker stops the affected work, records the blocker in `STATUS.md` with a unique issue ID (e.g., `DEMO/AUD-01/r1/E01`), and immediately asks you to send a short ping to the Lead—**never write to disk and silently wait to be discovered.**
-- **Receipt vs. resuming:** The Lead checks evidence and logs receipt plus a ruling, but **receipt does not authorize resuming.** Once a formal blocker is resolved, confirm the old round stopped writing, preserve old evidence and open issue IDs, and issue a complete new round (e.g., `r2`) instead of reusing `r1/`. Close old issue IDs only after the new round reports its first actual result satisfying the original unblock criteria.
-
----
-
-## 3. Resuming a batch paused for days or weeks
-
-**Never broadcast "continue all" to old tabs.** And you don't need to upgrade your SOP version first—start with a read-only inventory using [Prompt Cards · Paused-Batch Inventory](prompts.md#inventorying-and-resuming-a-paused-batch) (see a finished inventory table in [Output Examples · Example 6](examples.md#example-6-one-screen-paused-batch-inventory)):
-
-| Verified state | Right next move |
-|---|---|
-| Dispatched, no receipt or lost contact | Verify whether it was actually claimed and check for side effects or lingering processes. Never re-dispatch or clean up while unknown. |
-| Frozen (`Submitted`) or under review | Check alerts, verify digest under the original round's rules, and finish review—don't re-run just because SOP versions changed. |
-| Only `Paused`, **never formally `Blocked`** | In-place resume is allowed *only* if all four conditions below hold. `v3.0.2` paused tasks don't support resume tokens; delegate a new round referencing valid prior work. |
-| Formally `Blocked` (even if paused later), new worker, or changed baseline/scope | Pausing never erases a formal blocker. Confirm the prior writer stopped, then issue a complete new round or successor brief carrying forward issue IDs and breakpoints. |
-| Partial draft or half-finished code | Pin the breakpoint and actual diff; separate reusable work, items needing re-verification, remaining work, and do-not-overwrite areas before deciding how to resume. |
-| `Cancelled` or `Rejected` | Keep the rationale and useful failure evidence; never revive automatically on restart or upgrade. |
-
-### All 4 conditions required for an in-place single-use resume token
-The Lead may issue a single-use numbered resume token to the original worker **only** when every condition holds (see [Collaboration SOP §3.4–3.5](../../ai-sop/COLLABORATION_SOP.md)):
-1. The round's original rules support resume tokens (never retroactively added to `v3.0.2` rounds);
-2. You have explicitly lifted the pause;
-3. The original worker still holds the round with the exact same scope and baseline;
-4. The round never entered a formal `Blocked` state.
-
-> **Two subtle traps to avoid:**
-> - **Disconnected after acknowledging a resume token, before reporting a result:** Never assume "nothing ran" and replay the same token. Verify actual side effects, processes, and breakpoints first; if uncertain, let the Lead re-rule.
-> - **Decide outputs and environments separately:** Reusing a verified commit or partial finding does **not** mean the old worktree is safe to reuse (and never reuse the old handoff folder `r1/`). Reusing a worktree requires verifying paths, diffs, stopped writers, and untracked/ignored files; reusing outputs never transfers prior permissions, write locks, resume tokens, or compute windows.
+Have the Lead run a one-screen read-only inventory first (see [Output Examples · Example 6](examples.md#example-6-one-screen-paused-batch-inventory)):
+- **Already frozen and submitted:** review these first—zero new delegation needed.
+- **Formal `Blocked` (even if paused afterward):** pausing **never erases** a formal blocker. Confirm the blocker is resolved and the prior writer stopped, then open a **new round (e.g., `r2/`)**—never edit old reports or reply with a bare *"continue."*
+- **Only paused, never formally `Blocked`:** the Lead may issue a single-use resume token so the original worker continues the same round, but only if all four hold: the round's own rules support resume tokens; you have explicitly lifted the pause; the worker, scope, and baseline are unchanged; and the round was never formally blocked. If the worker disconnects after accepting it and no result shows up, check actual changes and processes first—**never resend the same token**. See [Collaboration SOP §3.4–3.5](../../ai-sop/COLLABORATION_SOP.md).
+- **Paused under older rules (e.g., `v3.0.2`):** re-delegate under original terms; never apply newer resume tokens automatically.
+- **Timestamps:** pull check or stop times from the system clock or commits; write `"time unverified"` if unsure—never guess.
 
 ---
 
-## 4. A worktree looks clean—is it safe to delete?
+## 4. Stop Immediately on "Same ID, Different Text"
 
-**Never trust a clean `git status` alone.** A real failure mode: all code commits are merged, yet the only raw failure log sits inside a `.gitignore`d build folder. Deleting the worktree destroys that evidence permanently.
-
-Closing a session, accepting a task, or archiving a report **never authorizes deleting a worktree.** Follow three steps with explicit authorization (see [Collaboration SOP §4](../../ai-sop/COLLABORATION_SOP.md)):
-
-1. **Inventory first, don't delete:** Have the Lead identify the exact temporary worktree, commit/branch, active holders (background processes, editors, open terminals), and anything worth preserving across staged, unstaged, untracked, and **ignored** paths.
-2. **Back up outside and verify independently:** Have a single authorized cleaner back up protected files outside the worktree, restore them independently, and verify the manifest and checksums. If anything mismatches, remains in use, or has unclear ownership, keep the tree.
-3. **Re-check right before removal:** Confirm nothing changed since the inventory, remove only the approved temporary worktree (keep branches by default; never force-clean), and verify preserved branches and backups remain independently recoverable.
+If a rule file, brief, or input carries the same version or task ID but its text differs from the expected snapshot (**same ID, different text**), **stop immediately—do not overwrite or guess**. List every difference for the Lead or user to decide.
 
 ---
 
 ## 5. Handing off a long-lived Lead session
 
-When replacing the Lead, first have the outgoing Lead stop delegating and writing, leave a [Handover Snapshot](../../ai-sop/templates/HANDOVER.md) when available, and provide a **read-only startup prompt** for its successor (if using a handoff tool, label the tool note and startup prompt separately—never substitute one for the other). Ready-to-use prompts live in [Prompt Cards · Lead Handoff](prompts.md#handing-off-the-lead-session).
+Keep "switching AI tabs only" separate from "changing Lead":
 
-Three safeguards apply during a Lead handoff:
-- **Verify stopped writing before taking over:** The incoming Lead recovers in read-only mode against the full roadmap first and does not delegate or write until you designate it and confirm the prior Lead stopped.
-- **Freeze unused resume tokens:** Pause any unused or uncertain resume tokens issued by the outgoing Lead until the new Lead verifies usage and explicitly re-confirms or replaces them in an entry workers can verify.
-- **Urgent risk during the gap:** If a serious risk surfaces after the old Lead stops and before the new Lead takes over, report the task ID, action to stop, and reason directly to you so you (or your designated contact) can track stop confirmations until takeover finishes.
+| Case | What to do |
+|---|---|
+| **Same owner, switching AI tabs only** (no parallel writes, no in-flight delegations, no open alerts) | Use the **5-item short handover** at the top of [HANDOVER.md](../../ai-sop/templates/HANDOVER.md) + a read-only startup prompt; confirm the old tab stopped writing before the new one acts |
+| **Changing Lead, or parallel writes / in-flight tasks / open alerts exist** | Confirm the outgoing Lead stopped delegating and writing, pause unused resume tokens, and fill the full handover snapshot; incoming Lead verifies live state in read-only mode before taking over |
+
+> **Two hard tab rules:** never close a tab holding an unsaved unique conclusion; **closing a tab does not prove writes or background jobs stopped**, and never authorizes takeover or cleanup.
+
+---
+
+## 6. Cleaning Up Temporary Worktrees
+
+Closing a tab, accepting a report, or archiving a task **is never permission to delete directories**. Have one explicitly authorized person check **each worktree individually**:
+1. Exclude long-lived branches and other people's folders; verify no running processes, shells, or editors still hold it.
+2. Inventory unstaged edits, untracked files, and `.gitignore`d logs (a clean `git status` does not mean no unique logs exist); back up anything worth keeping outside the tree and verify recovery independently.
+3. Re-check nothing changed, then remove only the named temporary tree while keeping branches by default; stop and report on any anomaly.

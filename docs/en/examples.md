@@ -2,222 +2,181 @@
 
 **English** · [简体中文](../zh-CN/examples.md) · [← Prompt Cards](prompts.md) · [Handbook](README.md) · [Designing AI Updates](design-system.md) · [Design Principles](../../ai-sop/DESIGN.md)
 
-> **Purpose:** Six complete, filled-in artifacts across different scenarios so projects can see what low-friction human-AI collaboration actually looks like in practice.
-> **This page is non-normative reference only—it adds zero mandatory rules or templates.** All projects and numbers below are fictional; adapt freely or keep your existing doc style.
+> **Purpose:** Six complete reference examples. **Not mandatory templates and adds zero new rules.** All names, IDs, and numbers are fictional—**do not copy and execute them**.
 
 ---
 
-## Example 1: Minimal Three-File Setup for a Solo Single-Session Project
+## Example 1: Minimal Three-File Setup for a Solo Project
 
-A small project with one long-lived session doesn't need task folders or dashboards—three ten-line files are enough to keep tomorrow's fresh window grounded.
+One owner plus one AI session needs no task folders or dashboards—three short files keep tomorrow's fresh tab grounded.
 
-#### `AGENTS.md` (stable entry, rarely edited)
+#### `AGENTS.md` (stable entry)
 ```markdown
-# Notes CLI · Collaboration Entry
-- Lead: Current long-lived session owns planning, verifying edits, and updating project records.
-- Standing limits: Explain impact before editing source code; never commit, push, or install global tools unasked; never read personal notes outside this repo.
-- After compaction or in a new tab, re-read this file -> docs/ai/CONTROL.md -> docs/ai/DECISIONS.md, then check current Git status.
+# Notes CLI · Entry
+- Lead owns planning, checking edits, and updating records.
+- Limits: explain impact before editing code; never commit, push, or install tools unasked; never read personal notes outside this repo.
+- After compaction or in a new tab, re-read this file -> docs/ai/CONTROL.md -> docs/ai/DECISIONS.md, then check Git status.
 ```
 
-#### `docs/ai/CONTROL.md` (current index—links and live status only)
+#### `docs/ai/CONTROL.md` (current status)
 ```markdown
-# Control Index · Notes CLI
+# Control · Notes CLI
 Last verified baseline: `a1b2c3d` (2026-12-19)
-
-- Stage goal: Support same-name Markdown export without losing existing files on cancel or crash.
-- Done: Static review of export path (see `notes/audit-export.md` — old unlink-then-rename leaves a loss window).
-- In progress: Atomic replacement design (waiting on whether cross-drive moves on Windows must be supported).
-- Next: Confirm platform scope, then decide between an isolated fault test first or direct implementation.
+- Goal: Same-name overwrite export without losing old files on cancel or crash.
+- Done: Static review (`notes/audit-export.md` — delete-then-move leaves a loss window).
+- In progress: Atomic replace design (confirming whether Windows cross-drive moves are in scope).
 ```
 
-#### `docs/ai/DECISIONS.md` (what was chosen and what was ruled out)
+#### `docs/ai/DECISIONS.md` (key decisions)
 ```markdown
-# Key Decisions · Notes CLI
-- **2026-12-18 · Hold same-name overwrite export:** Based on `notes/audit-export.md`; revisit only after atomic replacement and non-author review.
-- **2026-12-19 · Rejected adding SQLite indexing:** Directories hold < 500 notes and full scans run in < 20ms; revisit only past 5,000 notes.
+# Decisions · Notes CLI
+- **2026-12-18 · Hold overwrite export:** Based on `notes/audit-export.md`; revisit after atomic replace + non-author review.
+- **2026-12-19 · Skip SQLite indexing:** < 500 notes scan in < 20ms; revisit past 5,000 notes.
 ```
 
 ---
 
 ## Example 2: Multi-Task Dashboard (Active, Quiet, and Urgent)
 
-Following [Design Guide](../../ai-sop/DESIGN.md) and [Dashboard Template](../../ai-sop/templates/DASHBOARD.md):
-1. **Lead with "What needs me right now?"**—collapse the action box when nothing needs you;
-2. **Separate progress from human attention:** queued work and Lead reviews stay quiet; only items needing your decision or dispatch turn `🟡` / `🟢`;
-3. **Keep denominators honest and consistent:** never count *submitted* work as *accepted*.
+A dashboard is an **optional point-in-time snapshot**, not live monitoring or automatic alerts. Always send urgent alerts directly in chat first (alert before delivery); submitted work is never counted as accepted.
 
-### View A: Active state (1 decision for you, 1 verified-open task ready to dispatch)
+### View A: Active state (1 decision for you, 1 manual-relay task)
 
 > #### Exporter v1.2 · Stability Dashboard
-> **Data-loss risk identified; isolated test ready to assign, not yet started** · **1 / 5** accepted in this group · No open red alerts
+> **Data-loss risk found; isolated test ready** · **1 / 5** accepted · No open red alerts
 > *Last verified: 2026-12-20 18:30 (+08:00) · Updated on events, not live telemetry*
 >
 > **What needs you right now**
-> 1. 🟡 **Decision (`EXP-003 / r1`):** Must we stay compatible with the legacy reader? Two compatibility requirements conflict; paused until you decide.
-> 2. 🟢 **Ready to dispatch (`VAL-004 / r1`):** Prerequisites verified and confirmed un-dispatched. Launch from repo root using the single prompt in Task Details below.
+> 1. 🟡 **Decision (`EXP-003 / r1`):** Must we support the legacy reader? Two specs conflict; paused until you decide.
+> 2. 🟢 **Manual relay (`VAL-004 / r1`):** If the Lead has no delegation tool or you are switching tools, copy the standalone prompt below to a fresh tab (with a delegation tool, the Lead launches it directly).
 >
-> **Stage overview:** Static audit → **Isolated verification & fix (current)** → Integration regression
->
-> | Task / Round | Problem being solved | Last verified state & evidence | Next action & owner |
+> | Task / Round | Problem | Last verified state | Next step |
 > |---|---|---|---|
-> | `AUD-001 / r1` | Could mid-write interruption lose originals? | ✅ Accepted (`handoffs/AUD-001/REVIEW.md`) | Logged in risk register |
-> | `DOC-002 / r1` | Review export error copy | 🔵 Under Lead review (`r1` frozen report seen, receipt pending) | Lead reviewing; keep tab open |
-> | `EXP-003 / r1` | Alternate export format compatibility | 🟡 Blocked by conflicting compatibility spec (`r1/E01`) | **Waiting on your decision** |
-> | `VAL-004 / r1` | Simulate mid-write failure on temp files | 🟢 Approved open, confirmed un-dispatched (`demo-17`) | **Copy kickoff prompt below** |
-> | `INT-005` | Merge fix & full regression | ⚪ Not started | Depends on `VAL-004` + fix |
->
-> ---
-> **Task Details · `VAL-004 / r1` (sole open dispatch prompt; remove once sent)**
-> - Goal: Using disposable files under `/tmp/export-trial/` only, simulate move failure during replacement and check original content integrity.
-> - Brief: `handoffs/VAL-004/BRIEF.md` · Load: `LOAD-1` (light script, no exclusive hardware lock)
->
-> ```text
-> Act as Validator (VAL) for VAL-004/r1 against baseline demo-17.
-> First, verify in read-only mode the repo path, rules entry, and handoffs/VAL-004/BRIEF.md, then confirm baseline demo-17 using allowed read-only checks. Do not create folders or write files before checks pass.
-> Once verified, exclusively create handoffs/VAL-004/r1/ and write only STATUS.md and REPORT.md; run fault tests only on disposable files inside /tmp/export-trial/. Never touch real user documents or edit source code.
-> Stop and report in chat only if the baseline mismatches, the folder already exists, or permissions are unclear; flag any escalating risk immediately. Freeze REPORT.md, log its digest and Submitted in STATUS.md, and stop.
-> ```
+> | `AUD-001 / r1` | Could mid-write failure lose originals? | ✅ Accepted (`handoffs/AUD-001/REVIEW.md`) | Logged in risk register |
+> | `DOC-002 / r1` | Review export error copy | 🔵 Under Lead review (frozen report seen, receipt pending) | Lead reviewing |
+> | `EXP-003 / r1` | Legacy reader compatibility | 🟡 Blocked (`r1/E01`) | **Waiting on your decision** |
+> | `VAL-004 / r1` | Simulate failure on temp files | 🟢 Approved open, confirmed unsent (`demo-17`) | **Copy prompt below** |
+> | `INT-005` | Merge fix & regression | ⚪ Not started | Waiting on `VAL-004` + fix |
 
-### View B: Quiet state (nothing needs you—drop the tutorial clutter)
+Standalone copyable kickoff prompt (no `>` bars; fictional—**do not execute**):
+
+```text
+You are delegated as the sole Validator (VAL) for VAL-004 / r1 (target baseline demo-17, Lead: LEAD-01).
+Step 1 is read-only only: verify repo root, rules entry, and handoffs/VAL-004/BRIEF.md, and confirm baseline demo-17. Do not create folders or write files until all checks pass.
+Once verified, exclusively create handoffs/VAL-004/r1/. Report-write permission covers only STATUS.md and REPORT.md inside it; trial permission covers only temp files under /tmp/export-trial/. Never touch real user docs, edit source code, or delegate subtasks.
+Stop and report in chat if baseline mismatches, r1/ exists, permissions are unclear, or work stops; alert immediately on escalating risk. Freeze REPORT.md (FROZEN final line), log digest and Submitted in STATUS.md, and stop writing.
+```
+
+### View B: Quiet state
 
 > #### Exporter v1.2 · Stability Dashboard
-> **Two verification tasks moving ahead; nothing needs your action right now** · **2 / 5** accepted in this group · No open red alerts
-> *Last verified: 2026-12-20 19:20 (+08:00) · Updated on events, not live telemetry*
->
-> **What needs you right now:** Nothing. Once `VAL-004 / r1` submits and is verified, the Lead will summarize the outcome for your call.
+> **Two tests moving ahead; nothing needs you right now** · **2 / 5** accepted · No open red alerts
+> *Last verified: 2026-12-20 19:20 (+08:00)*
 
-### View C: Urgent red alert (pinned right after title, before summary)
+### View C: Urgent red alert (pinned above summary)
 
 > #### Exporter v1.2 · Stability Dashboard
->
-> > 🔴 **STOP NOW: Do not run "legacy-reader compatible export" on real documents**
-> > - **Reason:** `EXP-003 / r1` found that the legacy reader strips attachment chunks over 64 KB when writing back metadata.
-> > - **Contact:** Lead session (already alerted you directly in chat—this banner never replaces a direct alert).
-> > - **Confirm stopped:** Confirm neither your local workspace nor `VAL-004` is running that path against real documents.
->
-> **Verification paused while evaluating legacy-reader data risk** · **1 / 5** accepted in this group · **1 open red alert**
-> *Last verified: 2026-12-20 18:45 (+08:00)*
+> > 🔴 **STOP NOW: Do not run "legacy-reader export" on real documents**
+> > - **Reason:** `EXP-003 / r1` found the legacy reader drops attachments over 64 KB on metadata write-back.
+> > - **Contact:** Lead (already alerted you in chat—this banner never replaces a direct alert).
+> > - **Confirm stopped:** Verify neither you nor `VAL-004` is running that path on real files.
 
 ---
 
-## Example 3: Lead Wrap-Up, Quick Confirmation & Constructive Pushback
+## Example 3: Wrap-Up, Quick-Reply Boundaries, and Two-Way Correction
 
-### 3A: Three reading depths (answer what was asked, expand only on demand)
+### 3A: Answer what was asked while keeping safe-closing rules
 
-- **You ask:** *"Can I close `AUD-001`'s tab now?"*
-  - **Lead:** *"Yes. The frozen report and digest are confirmed received, the reviewer stopped writing, and no background process remains. Please keep the handoff folder intact."*
-- **You follow up:** *"Can I delete the old dev worktree while I'm at it?"*
-  - **Lead:** *"Hold off for now. Code commits are merged, but `git status` won't show `.gitignore`d failure logs. Let's inventory open handles and back up any unique logs outside the tree before deciding."*
-- **You ask:** *"How do we check it?"* → Only then expand the worktree checklist or link to [Recovery](recovery.md).
+- **You:** *"Can I close `AUD-001`'s tab?"*
+  - **Lead:** *"Yes. Report and digest are received, writes stopped, no background jobs remain, and no unique unsaved conclusions live only in chat. Keep the handoff folder."*
+- **You:** *"Can I close the old dev tab and delete its worktree too?"*
+  - **Lead:** *"Hold off. **Closing a tab does not prove writes or background jobs stopped**, and `git status` hides `.gitignore`d failure logs. Confirm writes stopped and back up unique logs first."*
 
-### 3B: Clean wrap-up and handling narrowed vs. expanded replies
+### 3B: Clean wrap-up and five reply types (including conditional approval)
 
-**Lead wrap-up:**
-> Done: a read-only check showed our rules entry and active briefs point to two different SOP versions. I recommend verifying which version active tasks still rely on before changing anything.
->
-> Suggested next step (in this session only):
-> ```text
-> Check the approved rules entry and active task briefs in read-only mode, and list version mismatches, evidence, and the smallest safe adjustment.
-> Do not write files, delegate tasks, or inspect other projects; mark anything unverifiable as unknown.
-> ```
-> **Proceed with the prompt above?** Reply `Y`, `continue`, or `OK` here—no need to copy-paste.
+**Lead wrap-up** (standalone code block, no `>` bars; fictional—**do not execute**):
 
-**How different replies behave:**
-- `OK` → Runs the exact read-only check and stops.
-- *"OK, but check only the rules entry for now"* → Remaining work is self-contained; runs the narrowed check and notes task briefs were skipped.
-- *"OK, and commit + push the fix too"* → Commit and push exceed the proposal; runs only the authorized read-only check and asks separately before any write or remote action.
+Done: a read-only check showed our entry file and active briefs point to two different versions. Let's see which version active tasks use before changing anything.
 
-### 3C: Pushing back helpfully on scope creep
+```text
+Check the approved rules entry and both active batches (Batch A and Batch B) in read-only mode, listing version mismatches and the smallest safe fix.
+Do not write files or delegate; mark anything unverifiable as unknown.
+```
+**Proceed with the prompt above?** Reply `Y`, `continue`, or `OK`.
 
-- **Weak pushback:** *"I'd push the new export format to the next release."* (No concrete trade-off.)
-- **Useful pushback:** *"I recommend keeping this release focused on the file-loss fix. Adding a new export format reopens compatibility testing and displaces our planned recovery drill. If current users are blocked from opening files today, let's inspect one real failing sample in read-only mode first before changing scope."*
+- **Direct approval** (`OK`) → Runs the read-only check and stops.
+- **Self-contained narrowing** (*"OK, check only the rules entry"*) → Runs the narrowed check and notes briefs were skipped.
+- **Deliverable-breaking narrowing** (*"Check only Batch B"* when comparing A vs. B) → Stops and asks whether to switch to a B-only inventory instead of guessing A.
+- **Independent approval + question** (*"OK, does this block release?"*) → Runs the check and answers without expanding permissions.
+- **Conditional approval** (*"Compare only if you can commit the fix too"*) → **Never splits into unconditional approval**; committing is unauthorized and the condition is unmet, so stops and clarifies.
+- **Expansion** (*"OK, and commit + push the fix"*) → Exceeds scope; runs only the approved read-only check and asks separately before any write or push.
+
+### 3C: Two-way course correction (human and AI)
+
+- **Pushing back on scope creep:** *"Let's keep this release focused on the file-loss fix. Adding a new format reopens compatibility testing and drops our recovery drill. If users are blocked today, let's inspect one real failing file in read-only mode first."*
+- **AI catching its own flawed plan:** *"Let's pause the plan I just suggested (picking the latest checkpoint by modification time). A counterexample shows an older run finishing 4 minutes later would export the wrong weights. Let's pin explicit `run_id` + byte digest instead. I haven't edited the script—switch to that?"*
 
 ---
 
-## Example 4: Independent Review & Non-Author Check (Software)
+## Example 4: Non-Author Review (Report-Write ≠ Trial Permission)
 
-A compact finished report and Lead review showing **both reviewer independence and oracle independence**.
-
-#### Worker deliverable: `handoffs/VAL-009/r1/REPORT.md`
+#### `handoffs/VAL-009/r1/REPORT.md`
 ```markdown
 # Task Report · VAL-009 / r1 / commit-8f2a19c
-
-## One-Screen Summary
-- Scope: Non-author review of high-risk increment `commit-8f2a19c` (temp file + atomic replace + new regression test).
-- Finding 1 (E2 source check): Write path now writes to a same-directory temp file and calls `os.replace`, removing the unlink-then-rename window.
-- Finding 2 (E2 assertion gap): New test `test_cancel_keeps_old_file` asserts only `output_path.exists()` without verifying original file bytes.
-- Release blocker: Current test would pass even if the original file were truncated to 0 bytes.
-- Next step: Store an independent digest of the original bytes before running, assert byte equality after simulated failure, and run an isolated E3 test.
-
-## Evidence & Counterexample
-| Finding | Trigger & impact | Evidence & location | Counterexample / leak | Minimal fix |
-|---|---|---|---|---|
-| F1: Weak data-loss assertion | Truncating the original before replacement leaves a 0-byte file at the path | E2 · `tests/test_export.py:84-96` (`commit-8f2a19c`) | Zeroing the target file still passes the test | Compare target bytes against a separately saved pre-run digest |
-
-- Uncovered scope: Static review only; test suite was not executed (not authorized), cross-filesystem `EXDEV` behavior not checked.
-- Writes & resources: Wrote only `STATUS.md` and `REPORT.md`; no background processes; safe to exit.
+- Scope: Non-author review of `commit-8f2a19c` (temp file + atomic replace + test).
+- Finding 1 (E2): Write path uses same-dir temp file + `os.replace`, closing the delete-then-move window.
+- Finding 2 (E2 gap): `test_cancel_keeps_old_file` checks only file existence, not content—a 0-byte file still passes.
+- Uncovered: Authorized for report writes only (no test execution); static review only; cross-drive `EXDEV` unchecked.
+- Writes & resources: Wrote only `STATUS.md` and `REPORT.md`; no background jobs; safe to exit.
 
 FROZEN VAL-009 r1 commit-8f2a19c
 ```
-*(Digest recorded outside the report body in `handoffs/VAL-009/r1/STATUS.md`, e.g. `sha256: 9c4e...`)*
 
-#### Lead review: `handoffs/VAL-009/REVIEW.md`
+#### `handoffs/VAL-009/REVIEW.md`
 ```markdown
 # Lead Review · VAL-009 / r1
-- Integrity & independence: Checked `STATUS.md` (no alerts), baseline `commit-8f2a19c`, `FROZEN` footer, and matching SHA-256. Reviewer did not author `commit-8f2a19c` (non-author rule satisfied).
-- Oracle independence: Reviewer constructed an independent 0-byte counterexample that caught the weak existence-only assertion.
-- Criteria check:
-  1. Code diff check -> Pass (E2)
-  2. New assertion adequacy -> Exposes critical gap F1
-  3. Isolated execution -> Not authorized this round; pending (E3)
-- Technical verdict: **Accepted** (VAL-009 itself delivered solid, verified findings).
-- Against original user goal: **Not yet met; hold merge and release** until content-integrity assertions are added, tested in isolation, and re-reviewed by a non-author.
+- Checked `STATUS.md` first (no alerts), then revision, `FROZEN` footer, and matching digest; non-author rule met.
+- Technical verdict: **Accepted** (solid review deliverable).
+- Against user goal: **Not yet met; hold merge and release** until byte-level assertions and isolated tests pass non-author review.
 ```
 
 ---
 
 ## Example 5: Three-Question Review for Research and ML
 
-When comparing trained models, a single summary score can hide data leakage or an overwritten export. Here is a finished Lead review keeping **all three checks strictly separate**:
-
 ```markdown
 # Review Summary · ML-EVAL-04 / r1 (Baseline: data-v4 / code-3d91b0)
 
 ## One-Screen Verdict (Three Separate Checks)
-1. **Data & checkpoint safety:** ✅ Pass (E2/E4)
-   - Raw audio corpus and baseline checkpoint `ckpt-baseline-v3` checksums are unchanged; no overwrites detected.
-2. **Metric & generalization bounds:** ⚠️ Partial (E4 offline held-out set, not E5 device run)
-   - On the held-out set never used during tuning (24 held-out subjects, 1,440 samples, split by subject),
-     the pre-agreed primary metric improved by +3.2% (95% CI: +1.1% to +5.3%).
-   - **Negative result & limits:** Low-SNR subset (< 5 dB, n = 210) regressed by -1.8%; target-device latency has not been measured.
-3. **Last valid intent (right model exported?):** ❌ Fail
-   - Your final choice was `Model-B` (run-412), but metadata on the exported artifact points to older run `Model-A` (run-398), which finished 4 minutes later.
-   - Minimal counterexample: the export script picks the most recently modified file; swapping the two filenames still passes the existing check.
+1. **Data & checkpoint safety:** ✅ Pass (E2/E4) — Raw audio corpus and baseline `ckpt-baseline-v3` checksums unchanged.
+2. **Metric & generalization bounds:** ⚠️ Partial (E4 offline set, not E5 device run) — Held-out set (24 subjects, 1,440 samples) improved +3.2% (95% CI +1.1% to +5.3%); low-SNR subset (< 5 dB, n=210) regressed -1.8%; device latency unmeasured.
+3. **Last valid intent (right model exported?):** ❌ Fail — You picked `Model-B` (run-412), but the export points to `Model-A` (run-398), which finished 4 minutes later; export script sorts only by modification time.
 
 ## Verdict & Your Call
 - **Evaluation task itself:** `Accepted` (evidence and counterexample are solid and caught a blocker).
 - **Model handoff / device trial:** **Hold.**
-- **Recommended next step:** Freeze both checkpoints as-is, update export to pin explicit `run_id` + weight digest, and have a non-author verify the new export. Authorize the fix?
+- **Recommended next step:** Freeze both checkpoints as-is, update export to pin explicit `run_id` + weight digest, and have a non-author verify the new export. This is only a recommendation; to start the fix, the Lead sends a separate proposal naming the executor, goal, scope, deliverable, and stopping point for you to confirm.
 ```
 
 ---
 
 ## Example 6: One-Screen Paused-Batch Inventory
 
-After a five-task batch sits paused for a week, the Lead returns one scannable read-only inventory so you can approve next moves item by item—without re-reading five old chat histories:
+Keep **"dispatch status unknown"** strictly separate from **"confirmed dispatched, claim unknown"**—**never re-dispatch either**:
 
 ```markdown
 # Paused-Batch Read-Only Inventory · Batch B2 (Verified 2026-12-20)
 
-**Open red alerts:** None. Based strictly on authorized docs and observable workspace state; unverified processes or editors are marked "unknown."
+**Open red alerts:** None. Unverified processes, unsaved transcripts, or editors are marked "unknown."
 
-| Task / Round | Rules & stopping point | Reusable output? | Worktree / environment | Recommendation & minimal prerequisite |
+| Task / Round | Rules & stop point | Reusable? | Worktree / state | Recommendation |
 |---|---|---|---|---|
-| `B2-AUD-01 / r1` | v3.1.0 · Frozen report submitted, unreviewed | ✅ `r1/REPORT.md` digest matches | Static only, no worktree | **Review now** (top priority: zero new delegation needed) |
-| `B2-DEV-02 / r1` | v3.0.2 · Halfway through code edits when paused | ⚠️ 2 commits reusable; 3 unstaged files | Dedicated `wt-02`; open editor status **unknown** | **New round `r2`** (`v3.0.2` has no resume tokens; confirm stopped writing + protect unstaged diffs; write new delivery in `r2/`, never reuse `r1/`) |
-| `B2-DEV-03 / r1` | v3.1.0 · Hit `Blocked (E01)` before batch pause | ⚠️ Draft interface reusable after check | `wt-03` clean; prior writer confirmed stopped | **New round `r2`** (pause never erases a formal blocker; confirm E01 resolved first) |
-| `B2-RES-04 / r1` | v3.1.0 · Dispatched, zero receipt | Unknown | No folder or commit seen; claimed status **unknown** | **Verify first; do not re-dispatch** (confirm whether you actually sent it and closed the tab) |
-| `B2-VAL-05 / r1` | v3.1.0 · `Accepted` earlier, but main branch changed | ⚠️ 2 unchanged areas still valid | No worktree | **Targeted re-check** (new round covering changed module + boundaries only) |
+| `B2-AUD-01 / r1` | v3.1.0 · Frozen report, unreviewed | ✅ Digest matches | No worktree | **Review now** (zero delegation needed) |
+| `B2-DEV-02 / r1` | v3.0.2 · Halfway through edits | ⚠️ 2 commits + 3 unstaged | `wt-02`, stopped **unknown** | **New round `r2`** (old rules have no resume token; closing tab ≠ stopped) |
+| `B2-DEV-03 / r1` | v3.1.0 · `Blocked (E01)` before pause | ⚠️ Draft needs re-check | `wt-03` clean, stopped | **New round `r2`** (pause never erases blocker; confirm E01 resolved) |
+| `B2-RES-04 / r1` | v3.1.0 · **Dispatch status unknown** | Unknown | No folder seen | **Confirm if ever sent; never re-dispatch** |
+| `B2-RES-05 / r1` | v3.1.0 · **Confirmed sent; claim unknown** | Unknown | No folder; old tab **unknown** | **Check original tab first; never re-dispatch** |
+| `B2-VAL-06 / r1` | v3.1.0 · `Accepted`, main changed | ⚠️ Unchanged parts valid | No worktree | **Targeted re-check** (changed area + boundaries only) |
 
-**Recommended first move:** Approve reviewing the already-frozen `B2-AUD-01 / r1` right away while you confirm whether `B2-RES-04` was ever sent and whether any editor is still open in `wt-02`.
+**First move:** Approve reviewing `B2-AUD-01 / r1` right away while confirming whether `B2-RES-04` was sent, checking `B2-RES-05`'s original tab, and confirming writes stopped in `wt-02`.
 ```

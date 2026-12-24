@@ -1,59 +1,106 @@
-# Adopting, Upgrading, Rollback & Retrospectives
+# Adopting, Upgrading, and Retiring Ensemble
 
-**English** · [简体中文](../zh-CN/adopt-and-upgrade.md) · [← Recovery](recovery.md) · [Handbook](README.md) · [Next: Prompt Cards →](prompts.md)
+**English** · [简体中文](../zh-CN/adopt-and-upgrade.md) · [Handbook](README.md) · [Prompt Cards →](prompts.md)
 
-This workflow is built for gradual adoption and quiet coexistence—you don't need to rewrite existing project docs, and you never have to upgrade just because upstream ships a new version.
-
----
-
-## 1. First-time adoption: start from where the project actually is
-
-- **Brand-new project with no history:** Don't initialize Git or build empty scaffolding just to adopt the SOP. Write down four basics: project goal, first deliverable and success bar, long-lived Lead, and what is off limits.
-- **Existing repo with working habits:** Use the **two-step adoption flow** (copy from [Prompt Cards · First-Time Adoption](prompts.md#adopting-in-an-existing-project)):
-  1. **Read-only audit first:** Have your project's Lead trace one completed task and one active task through existing docs to spot real handoff gaps. Keep any roadmap, decision log, or experiment tracker that already works; if current records suffice, zero changes is a valid outcome.
-  2. **Apply only approved doc edits:** Touch only the approved documentation scope—leave source code, data, configs, and active tasks alone. When pinning a full snapshot, copy only [`ai-sop/`](../../ai-sop/README.md) (14 files, preserving its [MIT license](../../ai-sop/LICENSE)) from an approved commit, and record version, source commit, tree ID, active scope, and local exceptions outside the package.
-- **Project with paused tasks already in flight:** Inventory them via [Recovery](recovery.md) first—never overwrite old task briefs with new templates.
-
-> **Keep boundaries clean:** Never use the upstream SOP repository as a workspace for your application, and keep proprietary source, private paths, and raw experimental data inside your own project.
+This workflow has **not yet been tested in an existing project with history**. Treat every adoption or upgrade the same way: **compare in read-only mode first, take small steps, keep a clean rollback, and never overwrite working local habits.**
 
 ---
 
-## 2. How to tell whether the workflow is actually helping
+## 1. Pick the Right Entry Path
 
-Try one low-risk task first, then two independent tasks once handoffs feel smooth. At wrap-up, have the Lead review four plain questions (no extra scorecard needed):
-
-1. **Is your effort lower?** Did you mostly pass task IDs and make clear calls, or did you end up shuttling long reports again?
-2. **Is it truly recoverable?** Without old chat transcripts, can someone find the target revision, evidence, uncovered gaps, and next step?
-3. **Did parallel work stay clean?** Any duplicate claims, overwritten files, leaked conclusions, or machine contention?
-4. **Where is the bloat?** Which field never helped a decision? What was written twice? Cut it.
-
-### When to stop adding process
-Once a fresh worker can finish authorized work independently, the Lead can verify the result, and you can read the decision cleanly—**stop adding ceremony and use it.** Don't build an orchestration daemon for hypothetical future scale.
-
-Only consider lightweight automation if retrospectives repeatedly flag the exact same mechanical bottleneck *and* shorter prompts or fewer duplicate files couldn't fix it.
-
----
-
-## 3. Do you have to upgrade when upstream releases a new version?
-
-**No.** Projects can defer, borrow a single improvement, or upgrade cleanly before the next batch. If only the handbook changed and the `ai-sop/` tree ID stayed the same, there is nothing to re-copy.
-
-When you do want to evaluate a release, send [Prompt Cards · Upgrade Evaluation](prompts.md#evaluating-an-sop-upgrade) to your **project's Lead** for a three-way read-only comparison (your original upstream snapshot → target release → local project practice):
-
-| Option | When it fits | Key guardrails |
+| Your situation | What to do | Watch out for |
 |---|---|---|
-| **Defer** | Original snapshot is unknown, rollback point is unclear, or entry paths conflict | Keep current setup and note when it's worth re-evaluating. |
-| **Selective adoption** | You only need specific improvements or already have local equivalents | Update only approved clauses and note trade-offs/dependencies (e.g., don't cherry-pick resume tokens while skipping admission and blocker rules). |
-| **Full upgrade next batch** | Snapshot, compatibility, and rollback point are verified | Keep `ai-sop/LICENSE` and stricter local rules; update version/batch metadata outside `ai-sop/`; active tasks finish under their original brief. |
-| **Temporary coexistence** | Old tasks must finish under old rules while new tasks adopt the new version | Pin each round to its own active entry path; don't switch if the host always loads conflicting instructions together. |
+| **Adopt just 1–2 rules** | Don't copy the pack or fill out the full form. Add a few lines to your existing rules or decisions file: which rule, source version, who approved it, and that in-flight tasks keep their old rules | Never edit files inside the pack; when withdrawing later, keep the original line and mark when it stopped—don't just delete it |
+| **Adopt the full pack** | Once approved, copy `ai-sop/` (15 files including `LICENSE`) to an agreed folder (e.g., `docs/standards/ai-sop/`) and record active scope & stricter limits outside the pack | Trial one low-risk read-only task first; don't rewrite old docs just to match templates |
+| **Have in-flight or paused tasks** | Inventory status, evidence, and active writers under the old rules first; you can plan recovery without upgrading yet | Swapping docs is never a resume order; old rounds stay on their original entry and terms |
 
-> If a new release tightens a safety constraint that affects a live risk in your repo, pause the risky action and alert yourself right away—don't wait for a version switch.
+Minimal record & withdrawal lines for adopting just 1–2 rules (from `ai-sop/templates/PROJECT.md`):
+
+```text
+Effective [Date]: adopted "[Rule]" from [Version & file], approved by [User]; rest stays on [Old version]. In-flight [Task/Round] keeps original terms. Deferred: [Item]; Declined: [Item].
+
+Effective [Date]: withdrew "[Rule]" and returned to [Old version] behavior; other items unchanged. Re-enabling requires a new decision.
+```
 
 ---
 
-## 4. Rolling back safely if an upgrade causes conflict
+## 2. What Changed from `v3.1.0` to `v4.0.0`
 
-If switching doc entries causes an active old task to read new rules by mistake:
-1. **Pause affected new delegations and preserve state:** Verify which old and new tasks were already sent, which version they read, and what changed; keep entry paths intact for dispatched tasks that haven't reported back yet.
-2. **Roll back minimally once authorized:** Restore only the approved old rules and entry paths while preserving later user edits and any version needed by post-switch tasks. For committed changes, revert with a **new commit**—never hard-reset the workspace or discard project work.
-3. **Verify both sides before resuming:** Walk through the first step of both an old round and a new round to confirm entry paths, permissions, and handoff routes. A clean rollback is not an automatic go-ahead to restart—resume tasks individually via [Recovery](recovery.md).
+Comparing the `v3.1.0` pack with `v4.0.0` (now 15 files), changes fall into three buckets—adopt all, pick specific items, or stay on `v3.1.0`. The optional [Ensemble plugin](integrations/ensemble-plugin.md) is also new, but it is not part of the pack: installing it is a separate choice, and upgrading the rules does not bring it in.
+
+### 1. Added
+
+- **Four-layer model & optional personal preferences:** New blank template `ai-sop/templates/PREFERENCES.md` (pack grows from 14 to **15 files**), separating general SOP, personal preferences, project rules, and tool setup. Preferences are opt-in per item, independently withdrawable, and grant zero permissions.
+- **Lightest small-project setup & 1–2 rule notation:** Solo owner + one AI skips the adoption form and task folders—read §1 permissions and item 4 under "主动分工与阶段队列" in §2 (what always requires your approval), and note three things in existing files; partial adopters use the short lines above.
+- **Short handover snapshot:** Five-item short handover at the top of `HANDOVER.md` for switching AI tabs only (same owner, no parallel writes, no in-flight delegations, no open alerts).
+- **Verified timestamps only:** Completed, checked, or stopped timestamps must come from the system clock or commit history; if unsure, write `"time unverified"`—never guess or backfill.
+- **Goal-first closeout & "can it be simpler?" review:** Closeout and review check first whether every user goal actually landed and solved the original problem, then check the plan; reviews also flag removable complexity as suggestions (never cutting safety checks).
+- **Optional auto-notification limits & retirement checklist:** Only separately approved channels may auto-notify or wake sessions (waking is never a resume token or acceptance); `PROJECT.md` adds a retirement/hand-back checklist.
+
+### 2. Changed
+
+- **How tasks are delegated (key change):** When a delegation tool is available, the Lead decides and starts in-plan project tasks directly—no manual relay per task. It asks you first only for sensitive or high-risk actions (hard-to-recover deletes/overwrites, commit/push/release, external sending, credentials/payments, files outside the project, global config changes)—unless standing-approved. Subtasks hitting such actions midway ask the Lead first; the Lead asks you only if it judges the risk too high. Manual relay is now the fallback when no delegation tool exists or when switching tools. **To keep the old behavior, add "ask me before starting tasks" to your project rules.**
+- **Concurrency ownership:** Parallel task limits are set by the project (and by the user if unset), rather than always "managed by the user."
+- **Outcome-focused briefs:** Briefs specify outcomes, counterexamples, hard limits, and stopping points rather than micromanaging steps; inputs are split into must-read, read-as-needed, and checksum-only; before sending, verify at least one authorized path can gather evidence and deliver.
+- **Two-way deep dives & course correction:** The Lead may also propose a deep dive (you can decline); either side should flag flawed approaches or scope crowding with a counterexample and alternative.
+- **Adoption form: four new items, four groups:** The form grows from 18 to 22 items, adding local exceptions, automatic notifications, tools in use, and hand-back or retirement; nothing was removed. Items are now grouped into basics and hard limits, rules and preferences, delegation and delivery, and recovery and retirement, with some hard-to-read wording replaced. Small projects fill in only the first two groups. Forms already filled in do not need redoing.
+- **Two points spelled out:** Conditional approval is never split into unconditional approval, and closing a tab does not prove that writes stopped. The requirements are the same as before; they are now stated outright.
+- **Expanded upgrade check:** Before switching, check not only old rounds and new kickoffs, but also the Lead's own entry behavior (checking alerts first, distinguishing continue vs. ask vs. finish).
+
+### 3. Unchanged from `v3.1.0`
+
+- Core roles (`LEAD`, `RES`, `AUD`, `DEV`, `VAL`, `UX`, `DOC`, `INT`) and permission intersection rules;
+- Main task states, independent review & non-author check for high-risk changes, `FROZEN` delivery, and alert-before-delivery;
+- `LOAD-0` to `LOAD-3` resource levels, four-phase split (prep / compute / write / integrate), and per-worktree cleanup rules;
+- New rounds required after formal blockers, reassignment, or baseline changes (never edit old reports); both `LICENSE` files untouched.
+
+> **Required step for already-adopted projects:** If you upgrade an existing project and plan to use personal preferences, **you must add the "read adopted personal preferences" sentence to your project entry file (e.g., `AGENTS.md`)**—see the routing snippet at the bottom of `ai-sop/templates/PROJECT.md`—pointing the Lead to where your adopted items, exceptions, and withdrawals live before the first relevant action and after compaction or handoff. **Otherwise old copies will never discover your preferences automatically.**
+
+You can copy this sentence and fill in the `[...]`:
+
+```text
+Lead: before the first relevant action, and after compaction or a handover, read [file with the preferences or adoption record]. For the current user, check which items are adopted, which exceptions apply, and what was withdrawn. Preferences never grant permissions.
+```
+
+### 4. How to switch once you agree on a plan
+
+Both versions are on the [releases page](https://github.com/formlesselephant/AI-Collaboration-SOP/releases).
+
+1. Commit or back up the current state and note the commit ID; you need it to roll back. Without Git, run the check in [版本与核对](../../ai-sop/README.md#版本与核对) (version and verification) first and note the value, so you can compare after a rollback.
+2. Copy any locally edited rules into your project rules, outside the package.
+3. Replace the whole package folder with the new version. In your project entry file, record the source, the version, and which tasks start using it. If older tasks are still open, keep a copy of the old version for them.
+4. Commit, then check the files as described in [版本与核对](../../ai-sop/README.md#版本与核对) (version and verification), replacing `docs/standards/ai-sop` in the command with your own path. If the value differs, stop and find out why first.
+
+---
+
+## 3. Two Hard Safeguards: Same-ID Mismatch & Safe Rollback
+
+### 1. Stop immediately on "same ID, different text"
+
+**Example:** You inspect your repo's `ai-sop/COLLABORATION_SOP.md`: its header says `v3.1.0`, yet several permission lines differ from the official `v3.1.0` snapshot (someone edited it locally without bumping the version or logging local diffs). That is **same ID, different text**—never overwrite it with the new pack. Stop, list every local edit, confirm which ones are intentional stricter safeguards, and decide what to keep before migrating.
+
+### 2. Roll back rules without hurting newer work
+
+If an upgrade does not fit, roll back only with your approval:
+- Restore only the designated rule files and entry pointers—**never reset the whole repo**;
+- **Delete the files the upgrade added.** Restoring the old folder with `git checkout` leaves them behind, mixing the two versions;
+- Protect business code edits and records created after the switch;
+- If any in-flight task was started under the new version, keep its version entry accessible until it wraps up.
+
+With Git, first make sure the package folder has no uncommitted changes you want to keep. This command then rolls it back completely, including the added files:
+
+```bash
+git restore --source=<commit ID before the upgrade> --staged --worktree -- docs/standards/ai-sop
+```
+
+Without Git, replace the whole package folder with your backup. Either way, use your own path. Commit the rollback, then run the check in [版本与核对](../../ai-sop/README.md#版本与核对) (version and verification) again; the value should match the one from before the upgrade. Also change the version in your entry file back.
+
+---
+
+## 4. Retiring or Handing Back the Workflow (Four Steps)
+
+You can stop using Ensemble anytime:
+1. **Stop new delegations:** Do not launch new tasks under the SOP.
+2. **Close out in-flight tasks one by one:** Decide whether each finishes or cancels; confirm who receives reports, that writes stopped, and that deliverables are preserved.
+3. **Remove entry pointers:** Drop SOP links from `AGENTS.md` (keep past reports and decisions intact as history).
+4. **Approve cleanup separately:** Deleting the `ai-sop/` copy or old temporary worktrees requires a separate check and approval.
