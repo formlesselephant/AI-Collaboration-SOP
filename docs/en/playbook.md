@@ -37,7 +37,7 @@ With continuous approval, the Lead works to the agreed stopping point without as
 ### When should the Lead hand off?
 
 New setups default to **adaptive handoff**: after compaction or at stage shifts, check whether key facts remain verifiable and reasoning stays steady rather than switching on a rigid counter (keep stricter count limits where a project already uses them).
-- **Switching AI tabs only (short form):** When the human owner stays the same and there are no parallel writes, in-flight delegations, or open alerts, use the **5-item short handover** at the top of [HANDOVER.md](../../ai-sop/templates/HANDOVER.md) (what to read first, where we stopped, off limits, withdrawn/deferred items, still unknown).
+- **Switching AI tabs only (short form):** When the human owner stays the same and there are no parallel writes, in-flight delegations, or open alerts, use the **5-item short handover** at the top of [HANDOVER.md](../../ai-sop/templates/HANDOVER.md) (in Chinese; what to read first, where we stopped, off limits, withdrawn/deferred items, still unknown).
 - **Changing Lead or complex state:** Use the full handover snapshot and confirm writes stopped before taking over.
 
 ### Which model should a subtask use?
@@ -71,5 +71,5 @@ Without the plugin, tell the Lead which model to use for small fixes and which f
 
 ## 3. Personal Preferences and Dashboards (Both Optional)
 
-- **Personal preferences:** Pick only what helps; you never need a preference file, and preferences **never grant permissions**. See the [blank template](../../ai-sop/templates/PREFERENCES.md) and [real example](../../preferences/README.md).
+- **Personal preferences:** Pick only what helps; you never need a preference file, and preferences **never grant permissions**. See the [blank template](../../ai-sop/templates/PREFERENCES.md) (in Chinese) and [real example](../../preferences/README.md).
 - **Dashboard:** Optional for multi-task work; shows only the last verified snapshot—**not live monitoring or automatic alerts**. Always report urgent risks directly in chat first.

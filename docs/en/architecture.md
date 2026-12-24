@@ -2,7 +2,7 @@
 
 **English** · [简体中文](../zh-CN/architecture.md) · [Handbook](README.md) · [Philosophy](philosophy.md) · [Quick Start](start.md) · [Portable Rules (`ai-sop/`)](../../ai-sop/README.md)
 
-This document answers one question: **what Ensemble is today, how it operates, why it is designed this way, and where it does not fit.** It is written for `v4.0.0` and is explanatory only. It does not cover the two rules added in `v4.1.0`: [looking back without being asked](improve.md) and [choosing a model per task](playbook.md#which-model-should-a-subtask-use). The formal rules live in [`ai-sop/`](../../ai-sop/README.md) (in Chinese).
+This document answers one question: **what Ensemble is today, how it operates, why it is designed this way, and where it does not fit.** It is written for `v4.1.0` and is explanatory only. The formal rules live in [`ai-sop/`](../../ai-sop/README.md) (in Chinese).
 
 ---
 
@@ -27,10 +27,10 @@ At its core is a portable set of 15 Markdown rule files (`ai-sop/`), independent
 
 Suppose you maintain a local document export tool and discover that when a user cancels mid-way while re-exporting to an existing filename, the old file can be truncated and corrupted. In your Lead session, you state the goal: diagnose the root cause first, then apply a minimal fix—without touching real user files, and without committing or pushing on its own.
 
-1. **Check first, then split; the Lead delegates directly:** The Lead reads the project rules and current status to confirm scope and safety boundaries. Seeing that "inspect the write path" and "inspect the cancellation logic" are independent checks within the project plan, it uses its delegation tool to launch two read-only subtasks directly. (Without a delegation tool, the Lead gives you two ready-to-copy kickoff prompts to paste into two new windows.)
+1. **Check first, then split; the Lead delegates directly:** The Lead reads the project rules and current status to confirm scope and safety boundaries. Seeing that "inspect the write path" and "inspect the cancellation logic" are independent checks within the plan, it launches two read-only subtasks directly (or gives you kickoff prompts to relay manually if no delegation tool is installed).
 2. **Alert before delivery—never wait for the full report:** While tracing the write path, one subtask discovers that a scheduled backup script can also overwrite the same path under certain conditions—a serious hazard. Instead of waiting until its full report is finished, it raises an alert immediately, stating what to stop, why, and which step it stopped at.
 3. **Verify, synthesize, and put the decision to you:** When both read-only subtasks finish, each freezes its report body and records its status. Upon notification, the Lead **checks for unresolved alerts first**, then verifies that the report is complete, checks the actual code diffs, and compiles a short decision sheet for you.
-4. **Isolated fix and two-tier risk gating:** You approve a "write to temporary file + atomic replace" fix. The Lead launches a development subtask in an isolated working copy. Midway through, the subtask tries to delete a pre-existing old test directory to re-run an experiment, triggering a sensitive deletion action. With the plugin installed, the tool intercepts the action and sends it to the Lead first (without the plugin, rules and the Lead's own judgment govern): the Lead allows it if safe and necessary, or pops up a dialog for you if the risk is too high. Before merging, the Lead assigns a non-author review to an independent session that did not write the code.
+4. **Isolated fix and two-tier risk gating:** You approve a "write to temporary file + atomic replace" fix. The Lead launches a development subtask in an isolated working copy. Midway through, the subtask tries to delete an existing test directory to re-run an experiment, triggering a sensitive deletion action. The plugin intercepts it and asks the Lead first (without the plugin, the Lead applies the rules itself): the Lead allows it if safe and necessary, or prompts you if the risk is too high. Before merging, the Lead assigns a non-author review to an independent session that did not write the code.
 5. **Dual acceptance before closeout:** At wrap-up, the Lead answers two separate questions—"Is the task done?" and "Is the mid-cancel file corruption actually solved?"—and checks whether a simpler approach exists. The temporary working copy is not deleted automatically when the task ends; it stays intact until you separately authorize per-item verification and cleanup.
 
 ---
@@ -95,17 +95,17 @@ flowchart LR
 
 ### When to Do It Directly vs. Delegate
 
-Not every step warrants a subtask. Tightly coupled small edits, low-risk minor tasks, or strictly sequential work should stay inside the Lead session (within authorization) to avoid coordination overhead. Prefer delegating when work is cleanly separable and high-risk, requires isolated writes, or would otherwise leave only the author to verify the result. Concurrency limits are set in project rules, or by you if unset.
+Not every step warrants a subtask. Keep tightly coupled small edits, low-risk tasks, or strictly sequential work in the Lead session (within authorization) to avoid coordination overhead. Prefer delegating when work is cleanly separable and high-risk, requires isolated writes, or would otherwise leave only the author to verify it. Concurrency limits are set in project rules, or by you if unset.
 
-Rather than relying on window titles to identify sessions, the framework reuses existing records to verify five separate things: **tenure** (which Lead term or task round), **instance** (the specific running session), **original delegation** (who delegated under what version and scope), **current reporting line** (who receives reports now), and **operational eligibility** (whether it still holds unrevoked write authority right now).
+Instead of window titles, Ensemble reuses existing records to verify five things: **tenure** (which Lead term or task round), **instance** (the running session), **original delegation** (who delegated under what version and scope), **current reporting line** (who receives reports now), and **operational eligibility** (whether it still holds unrevoked write authority).
 
 ---
 
-## 5. Five Core Day-to-Day Mechanisms
+## 5. Seven Core Day-to-Day Mechanisms
 
 ### 1. Tiered Permissions: Light on Steps, Strict on Consequences
 
-Low-risk reads and writes within the project plan proceed directly in both the Lead and subtasks, without interrupting you at every routine step. Only sensitive or high-risk actions require a gate: deleting or overwriting hard-to-recover content, committing, pushing, or releasing, sending data externally, touching secrets or making payments, reading or writing outside the project, changing global config, and similar actions (unless standing-approved).
+Low-risk reads and writes within the project plan proceed directly in both the Lead and subtasks, without interrupting you at every routine step. Only sensitive or high-risk actions require a gate: deleting or overwriting hard-to-recover files, committing/pushing/releasing, sending data out, using secrets or payments, reading or writing outside the project, changing global config, and similar actions (unless standing-approved).
 
 - **Direct delegation by the Lead:** The Lead launches in-plan project tasks directly. If you prefer to approve every delegation beforehand, add a line such as "ask me before delegating" to your project rules—stricter project rules always win.
 - **Two-tier gate for subtasks:** When a subtask hits a sensitive action midway, it asks the Lead first. The Lead allows it if appropriate, and pops up a dialog for you only if it judges the risk too high.
@@ -132,7 +132,7 @@ flowchart LR
 Exception and terminal states are tracked separately as `Paused`, `Blocked`, `Stale` (invalidated because underlying code or data changed), `Cancelled`, and `Superseded` (replaced by a newer task).
 
 - **Verify first, then claim exclusively:** For file-based handoffs, the worker verifies the brief and version in zero-write mode first. Only after everything matches does it create its round-specific folder—if that folder already exists, it stops immediately and never renames to bypass or overwrites it.
-- **Freeze the body before stopping writes:** After writing the report, the worker verifies length and checksums and freezes the body against further edits; only then does it mark `Submitted` in the status file and stop writing (see the [Collaboration Rules](../../ai-sop/COLLABORATION_SOP.md) for exact freeze formats and verification steps). Any recorded completion, verification, or stop timestamp must come from the system clock or commit history; if uncertain, write `"time unverified"`.
+- **Freeze the body before stopping writes:** After writing the report, the worker verifies length and checksums and freezes the body against further edits; only then does it mark `Submitted` in the status file and stop writing (see [Collaboration Rules](../../ai-sop/COLLABORATION_SOP.md), in Chinese). Recorded completion, verification, or stop timestamps must come from the system clock or commit history; if uncertain, write `"time unverified"`.
 - **Alert before delivery:** On severe risk or permission conflict, stop immediately and raise an alert without waiting to deliver. Unresolved alerts remain numbered and are never overwritten by later progress. When the Lead receives a delivery or checks status, its first action is always **check alerts first, then inspect the deliverable**.
 - **Quick confirmations never expand permissions:** In the same session, replying "agree / OK / continue" to the single latest active pending proposal authorizes proceeding within that proposal's scope. Conditional approval cannot be split into unconditional authorization, and short replies can never be used to expand permissions.
 
@@ -144,7 +144,7 @@ Closeout and review must answer three questions separately:
 2. **Is the user's original problem actually solved?** (Prevents "tests are green, but the user's pain point remains.")
 3. **Is there a simpler qualifying approach?** (Flag items that could be trimmed as suggestions, while never cutting safety, authorization, alerts, or required evidence for simplicity.)
 
-For high-risk changes—those involving data loss, privilege overreach, false sign-off, distorted key conclusions, or edits to acceptance criteria and workflow rules—projects that adopt this clause require **a human or independent session who did not author the change** to inspect the actual diff and verify that acceptance criteria are independent of the implementation. Review records separate evidence by strength—assumptions, specifications/literature, source-code reasoning, simulations, offline verification, live runs, and user experience—never blending unequal evidence into a single score. When independent reports disagree, do not vote; lay out each report's premises and counterevidence for you to decide (see [Review Rules](../../ai-sop/REVIEW_SOP.md) for evidence tiers).
+For high-risk changes—those involving data loss, privilege overreach, false sign-off, distorted key conclusions, or edits to acceptance criteria and workflow rules—projects that adopt this clause require **a human or independent session who did not author the change** to inspect the actual diff and verify that acceptance criteria are independent of the implementation. Review records separate evidence by strength—assumptions, specifications/literature, source-code reasoning, simulations, offline verification, live runs, and user experience—never blending unequal evidence into a single score. When independent reports disagree, do not vote; lay out each report's premises and counterevidence for you to decide (see [Review Rules](../../ai-sop/REVIEW_SOP.md), in Chinese).
 
 ### 4. Compaction, Handoff, and Controlled Recovery
 
@@ -154,7 +154,20 @@ Ensemble assumes sessions will compact, disconnect, and change hands. Its core p
 - **Adaptive handoff (default) vs. strict count limits (optional):** After any formal compaction or session switch, the Lead must re-read approved entry points and verify live state before delegating or writing. By default, sessions do not rotate mechanically on a fixed compaction count—continue as long as facts stay verifiable and reasoning stays steady; if omissions, revived rejected options, or unrecoverable facts appear, stop immediately and recommend a handoff. Projects already using strict count limits keep their existing policy without automatic relaxation.
 - **Short handover and separate cleanup:** When only the AI session changes and the owner stays the same, a 5-item short handover suffices. Changing the owner requires a full handover, where you name the successor and confirm the outgoing Lead has stopped delegating and writing before takeover. Cleaning up temporary working copies or backup directories is independent of task acceptance: it requires separate authorization and per-item checks that writes have stopped and backups are intact. **Closing a window does not prove writes or background processes have stopped.**
 
-### 5. How a Capability Actually Takes Effect
+### 5. Choosing Models and Thinking Levels per Task
+
+When delegating, match the model to task difficulty and the cost of a mistake: use a cheaper model when it is good enough, a stronger one for key judgment and high-risk work, and a different model when checking someone else's work. Rework counts as cost too, not just token price. You decide which models and thinking levels are allowed, and anything outside your list asks you first; without a list, subtasks default to the Lead's model. **Choosing a model means agreeing to send task content to its provider.** This rule applies without the plugin too—see the [Daily Playbook](playbook.md#which-model-should-a-subtask-use) and [Collaboration Rules](../../ai-sop/COLLABORATION_SOP.md#主动分工与阶段队列) (in Chinese).
+
+### 6. Proactive Retrospectives and Continuous Improvement
+
+Ensemble is built to evolve through small adjustments after real use (see [Retrospectives & Improvement](improve.md) and [Collaboration Rules](../../ai-sop/COLLABORATION_SOP.md#主动复盘与改进建议), in Chinese):
+
+- **Look back without being asked:** After finishing a piece of work or wrapping up a stage, the Lead reviews where effort was wasted, which habit or rule should change or be dropped, and what is worth keeping. If nothing needs changing, it says so plainly rather than padding a list.
+- **Propose first; cut before adding:** The Lead proposes in chat without touching files, looking for rules to delete or shorten before suggesting new ones.
+- **Two-step approval, no automatic upgrades:** Your go-ahead is enough to update your own project (outside `ai-sop/`). Reporting a cross-project lesson to the maintainers requires asking you a second time, and **approving feedback does not approve changing the rules**. New upstream releases never enter your project automatically.
+- **Limits and current status:** The Lead is not a background service and will not wake up on its own. This improvement loop has not yet been tested in other projects.
+
+### 7. How a Capability Actually Takes Effect
 
 In a collaboration framework built on natural-language rules, writing a rule into a document is four steps away from actually helping you:
 
@@ -171,15 +184,16 @@ Passing an earlier step does not guarantee the next. After adopting rules, walk 
 
 ## 6. Optional Plugin & Tool Integration: What Automation Can and Cannot Do
 
-If you use **Pi (requires 1.11.0)**, you can separately install and manually enable the optional [Ensemble plugin](integrations/ensemble-plugin.md). Skipping it does not block using the rule pack—without a delegation tool, relay prompts manually per the handbook.
+If you use **Pi (requires 1.11.0)**, you can install and manually enable the optional [Ensemble plugin](integrations/ensemble-plugin.md); the rule pack works without it.
 
 **What the plugin can do:**
 
-- **Direct delegation and collection:** The Lead launches subtasks itself, runs them in parallel, automatically queues writes to the same file, collects results, and verifies them. You can run `/ensemble` to open a floating window showing tasks and total cost, and press `s` in a task's details view to stop or continue it.
-- **Mistake-prevention guardrails:** Intercepts ten common categories of high-risk subtask actions (deleting hard-to-recover content, committing, publishing, sending data out, touching secrets, reading/writing outside the project, changing global environments, killing processes by name, changing Git hooks, and running freshly downloaded code), sending them to the Lead first and popping up a dialog for you only when risk is too high. It also blocks pure `sleep` idle waits by the Lead while subtasks are running, and blocks reopening a task you manually stopped without your consent.
+- **Direct delegation and collection:** The Lead launches subtasks itself, runs them in parallel, automatically queues writes to the same file, collects results, and verifies them. Run `/ensemble` for a floating window of tasks and total cost, and press `s` in a task's details view to stop or continue it.
+- **Model list and delivery safeguards:** You tick allowed models and thinking levels in `/ensemble models`—models, prices, and levels are all read from Pi—and the Lead sees the list and prices when delegating. A reply cut off before finishing is recorded as failed, not delivered. When a subtask fails from quota or rate limits, the notice lists other models from your list so the Lead can decide; the plugin never switches automatically.
+- **Mistake-prevention guardrails:** Intercepts ten common categories of high-risk subtask actions (hard-to-recover deletes, commits, releases, external sends, secrets, outside paths, global environment changes, killing processes by name, Git hooks, and running freshly downloaded code), asking the Lead first and prompting you only when risk is too high. It also blocks pure `sleep` waits by the Lead while subtasks run, and blocks reopening a task you stopped without your consent.
 - **Compaction and cost reminders:** Prompts you to compact manually at 75% context usage (suggesting [Smart Compact](integrations/pi.md) if installed, or Pi's built-in compaction otherwise) and reminds the Lead after compaction to re-read the project's three entry files. Supports per-project subtask spending caps (`budgetUSD`) and total project cost tracking.
 
-> **Validation scope:** The `v4.0.0` plugin has launched only three subtasks with a real model, in one small project; features added since, such as model selection, have not been tried with one. Midway requirement changes, waiting on an earlier task, same-file queuing, and spending caps currently have automated tests only. See [what has been verified](integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
+> **Validation scope:** The `v4.0.0` plugin has launched only three subtasks with a real model, in one small project. Features added in `v4.1.0`—including model selection, the `/ensemble models` picker, and treating cut-off replies as failed—**have not launched subtasks with a real model** (automated tests and non-author review only; the picker UI was opened without launching a subtask). Midway requirement changes, waiting on an earlier task, same-file queuing, and spending caps have automated tests only. See [what has been verified](integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
 
 **What the plugin explicitly cannot do (honest boundaries):**
 
@@ -188,6 +202,7 @@ If you use **Pi (requires 1.11.0)**, you can separately install and manually ena
 - **Same-file queuing cannot track files edited by shell commands.** When a command modifies files, the plugin does not know which ones; conflict avoidance relies on the write scope declared in each task up front.
 - **It cannot kill all background processes.** Stopping a subtask ends the command it is currently running, but processes it sent to the background do not stop automatically and may keep writing files. Closing the Lead stops its running subtasks.
 - **It cannot block semantic workarounds.** The Lead cannot directly reopen a task you stopped or open a duplicate with the same wording, but if it starts a new task using completely different wording, the plugin will not recognize it.
+- **The spending cap has blind spots.** Models without a price in Pi cannot be counted toward `budgetUSD`. The cap covers subtasks only (not the Lead), and once reached, running tasks are not stopped.
 - **The Lead's own actions rely on rules, not dialogs.** When the Lead itself commits, pushes, or deletes, the plugin shows no dialog (except for changes to Ensemble's own settings and task records); the Lead decides whether to ask you based on project rules. Overwriting existing in-project files and making payments also rely on the Lead's judgment, so choose a model with reliable judgment for the Lead.
 - **It depends on project entry conventions.** The post-compaction re-read reminder activates automatically only when `docs/ai/CONTROL.md` exists; if you use different filenames, specify them in your project rules.
 
@@ -213,4 +228,4 @@ Ensemble does not aim for "zero friction" or "absolute security." It makes delib
 | Work touching source code, important data, or irreversible actions that needs clear permission boundaries and traceable evidence | Low-stakes exploratory experiments you can discard and redo at any time |
 | You want final say on goals, red lines, and major trade-offs, without spending energy relaying routine prompts | Unattended black-box autonomy, or high-hazard environments requiring OS-level security isolation |
 
-In short, Ensemble offers **a scalable order for long-term collaboration**: small projects can start by noting just three things, while complex ones can layer in independent reviews, frozen handoffs, and the optional plugin as needed. It cannot replace your judgment or provide absolute isolation, but it keeps your attention on the decisions that matter—and leaves a clear trail and a safe fallback whenever work is interrupted, goes wrong, or changes hands.
+In short, Ensemble offers **a scalable order for long-term collaboration**: small projects can start with three notes, while complex ones can add independent reviews, frozen handoffs, and the plugin as needed. It cannot replace your judgment or provide absolute isolation, but it keeps your focus on key decisions and leaves a clear trail and a way back whenever work is interrupted, goes wrong, or changes hands.
