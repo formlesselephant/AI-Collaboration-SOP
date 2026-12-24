@@ -113,8 +113,8 @@
 
 可选，需要 Pi 1.11.0。装上后，主会话自己开子任务、收回结果、核对、接着做，你不用转发；另外会在压缩后提醒主会话重读项目规则。
 
-1. 在项目里加载：`pi -e <插件目录>/index.js`，插件目录就是 [`pi-ensemble/`](../../../pi-ensemble/USE.md)。每次启动 Pi 都要带上 `-e`。
-2. 运行 `/ensemble on`，填这个项目同时最多派几个。
+1. 在终端运行 `pi install git:github.com/formlesselephant/AI-Collaboration-SOP`，然后重新打开 Pi。装一次就行；更新、卸载、只装到一个项目，看[安装说明](../../../pi-ensemble/USE.md#安装)。
+2. 在要用的项目里运行 `/ensemble on`，填这个项目同时最多派几个。
 3. 像平常一样说需求。想看进度就运行 `/ensemble`。
 
 敏感或高风险的操作会先停下，交主会话判断，它认为风险过高才问你。会问哪些、怎么停、怎么设置，看[使用说明](../../../pi-ensemble/USE.md)。不装也不影响使用 Ensemble：有其他委派工具时用那个，没有就手动转发。

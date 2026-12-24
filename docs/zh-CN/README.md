@@ -19,6 +19,8 @@
 | 告诉 AI 你的个人协作习惯（可选） | [空白偏好模板](../../ai-sop/templates/PREFERENCES.md) · [真实示例](../../preferences/README.md) |
 | 用 Pi 时的可选配置 | [Pi 适配说明](integrations/pi.md) |
 | 让主会话自己开子任务（可选插件，需要 Pi） | [Ensemble 插件](../../pi-ensemble/USE.md) |
+| 了解整套体系怎样运转、哪里不适用（可不读） | [架构介绍](architecture.md) |
+| 了解为什么这样设计、冲突时怎样取舍（可不读） | [设计哲学](philosophy.md) |
 
 ## 先记住三件事
 

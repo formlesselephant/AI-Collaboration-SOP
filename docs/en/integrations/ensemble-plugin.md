@@ -8,9 +8,30 @@ The interface and the prompts sent to models are in English. The Lead still talk
 
 ---
 
+## Install
+
+Run this in a terminal, then reopen Pi:
+
+```bash
+pi install git:github.com/formlesselephant/AI-Collaboration-SOP
+```
+
+This downloads the whole repository, but Pi loads only the plugin. **Installing it does not turn it on.** Every project loads it, but it stays off and the footer shows `ensemble • off`. It starts subtasks only in projects where you run `/ensemble on`.
+
+| To do this | Do this |
+|---|---|
+| Update to the latest content in the repository | `pi update git:github.com/formlesselephant/AI-Collaboration-SOP` |
+| Install for the current project only | Add `-l` to the install command; this writes to the project's `.pi/settings.json` |
+| Uninstall | `pi remove git:github.com/formlesselephant/AI-Collaboration-SOP`; add `-l` if you installed it for one project. The project's settings and subtask records stay |
+| Use it once without installing | Download the repository and start Pi with `pi -e <plugin folder>/index.js` |
+
+**Choose either installing or `-e`, not both.** Using both loads the plugin twice, and `/ensemble` stops working.
+
+---
+
 ## Getting started
 
-1. Load it in your project: `pi -e <plugin folder>/index.js`.
+1. Install it as above and open Pi in your project.
 2. Run `/ensemble on` and enter how many subtasks this project may run at once.
 3. State what you need as usual. The Lead decides whether to split the work and is notified when a subtask finishes. If you add a request midway, it reconsiders whether someone should check the work, and at the end it says which parts nobody else checked.
 

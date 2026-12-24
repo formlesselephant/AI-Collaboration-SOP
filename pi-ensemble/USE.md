@@ -4,9 +4,28 @@
 
 界面和给模型的提示词都是英文；主会话仍用你的语言跟你说话。
 
+## 安装
+
+在终端运行，然后重新打开 Pi：
+
+```bash
+pi install git:github.com/formlesselephant/AI-Collaboration-SOP
+```
+
+它会下载整个仓库，Pi 只加载其中的插件。**装上不等于启用**：所有项目都会加载它，但默认关着，页脚显示 `ensemble • off`；在哪个项目运行 `/ensemble on`，才在哪个项目派工。
+
+| 想做什么 | 怎么做 |
+|---|---|
+| 更新到仓库最新内容 | `pi update git:github.com/formlesselephant/AI-Collaboration-SOP` |
+| 只装到当前项目 | 安装命令后面加 `-l`，会写进这个项目的 `.pi/settings.json` |
+| 卸载 | `pi remove git:github.com/formlesselephant/AI-Collaboration-SOP`；只装到项目的，后面也加 `-l`。项目里的设置和派工记录会留着 |
+| 不安装，只用这一次 | 下载仓库，用 `pi -e <本目录>/index.js` 启动 |
+
+**安装和 `-e` 只选一种。** 两种一起用会加载两份，`/ensemble` 就用不了。
+
 ## 开始用
 
-1. 在项目里加载：`pi -e <本目录>/index.js`。
+1. 按上面装好，在项目里打开 Pi。
 2. 运行 `/ensemble on`，填这个项目同时最多派几个。
 3. 像平常一样说需求。主会话判断要不要分工，做完会自动通知它。你中途追加需求时，它会重新考虑要不要找人检查，收尾时说明哪些部分没经别人检查。等结果时它应该结束这一轮，有通知会自己接着做；有子任务在跑时，它用 `sleep` 之类的命令空等会被拦下，启动程序后短暂等几秒不拦。它动手前会先想哪些能独立做、哪些该由别人检查；紧密相关的小改动它自己做。
 

@@ -1,5 +1,12 @@
 # 可移植包版本记录
 
+## 未发行
+
+- **可以从 GitHub 直接安装 [Ensemble 插件](pi-ensemble/USE.md#安装)**：`pi install git:github.com/formlesselephant/AI-Collaboration-SOP`，不用每次启动都带 `-e`。`v4.0.0` 及更早的版本没有这个安装文件，指定这些版本安装不会出现插件。插件代码没有变。
+- **新增两篇说明**：架构介绍（[中文](docs/zh-CN/architecture.md) · [English](docs/en/architecture.md)）和设计哲学（[中文](docs/zh-CN/philosophy.md) · [English](docs/en/philosophy.md)），只作解释，不改规则。
+
+执行包 `ai-sop/` 没有变。
+
 ## 4.0.0 · 主会话直接派工、个人偏好与更轻的接法
 
 [GitHub Release v4.0.0](https://github.com/formlesselephant/AI-Collaboration-SOP/releases/tag/v4.0.0) · `ai-sop/` 树 `62cb1ee5a3208f0c9711d7a09cbf8223ac58d280`；发行提交和其他核对值见发行页。上一版是 `v3.1.0`；因为默认权限有放宽，所以升主版本号。

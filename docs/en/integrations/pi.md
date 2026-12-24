@@ -113,8 +113,8 @@ If the plugin is unavailable or fails to load, preserve the workspace and fall b
 
 Optional; needs Pi 1.11.0. With it, the Lead starts subtasks, collects results, checks them, and carries on without you relaying anything. It also reminds the Lead to re-read the project rules after compaction.
 
-1. Load it in your project: `pi -e <plugin folder>/index.js`. The plugin folder is `pi-ensemble/`. Include `-e` every time you start Pi.
-2. Run `/ensemble on` and enter how many subtasks this project may run at once.
+1. In a terminal, run `pi install git:github.com/formlesselephant/AI-Collaboration-SOP`, then reopen Pi. You only need to do this once. To update, uninstall, or install for one project only, see [Install](ensemble-plugin.md#install).
+2. In the project where you want it, run `/ensemble on` and enter how many subtasks this project may run at once.
 3. State what you need as usual. Run `/ensemble` whenever you want to see progress.
 
 Sensitive or high-risk actions pause and go to the Lead, which asks you only if it judges the risk too high. For what triggers a question, how to stop tasks, and settings, see the [plugin guide](ensemble-plugin.md). Ensemble works without it: use another delegation tool if you have one, or relay by hand.

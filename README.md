@@ -23,6 +23,7 @@ You set the goal, boundaries, and major trade-offs. One **Lead** session tracks 
 | Keep your working style across projects | [Blank preference template](ai-sop/templates/PREFERENCES.md) · [Real example](preferences/README.md) (not defaults) | Creating a preference file at all |
 | Optional settings for Pi | [Pi Setup](docs/en/integrations/pi.md) | Pi itself—everything works with plain files and chat |
 | Let the Lead start and collect subtasks itself (optional, needs Pi) | [Ensemble plugin](docs/en/integrations/ensemble-plugin.md) | The plugin—without it, relay prompts by hand |
+| Understand how Ensemble works and why it is built this way | [Architecture](docs/en/architecture.md) · [Philosophy](docs/en/philosophy.md) | Both—you can start without reading them |
 
 ---
 

@@ -1,0 +1,10 @@
+{
+  "name": "ensemble",
+  "private": true,
+  "description": "Lets Pi install the optional plugin in pi-ensemble/ straight from this repository.",
+  "license": "MIT",
+  "pi": {
+    "extensions": ["./pi-ensemble/index.js"],
+    "changelogPath": ""
+  }
+}

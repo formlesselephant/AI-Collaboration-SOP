@@ -23,6 +23,7 @@
 | 告诉 AI 你习惯怎样协作，换项目也能保留 | [空白偏好模板](ai-sop/templates/PREFERENCES.md) · [一份真实示例](preferences/README.md)（不是默认规则） | 不建偏好档案也能完整使用 |
 | 用 Pi 的可选设置 | [Pi 适配说明](docs/zh-CN/integrations/pi.md) | 不用 Pi 也能走完整个流程 |
 | 让主会话自己开子任务、收回结果（可选，需要 Pi） | [Ensemble 插件](pi-ensemble/USE.md) | 不装插件时，按手册手动转发 |
+| 想了解整套体系怎样运转、为什么这样设计 | [架构介绍](docs/zh-CN/architecture.md) · [设计哲学](docs/zh-CN/philosophy.md) | 两篇都可以不读，不影响使用 |
 
 ---
 

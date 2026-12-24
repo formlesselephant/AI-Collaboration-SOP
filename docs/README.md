@@ -17,6 +17,8 @@
 | 跨项目交互与状态写法 | [跨项目交互设计](zh-CN/design-system.md) | [Designing AI Updates](en/design-system.md) |
 | 用 Pi 的可选设置 | [Pi 适配说明](zh-CN/integrations/pi.md) | [Pi Setup](en/integrations/pi.md) |
 | 让主会话自己派工的插件（可选） | [Ensemble 插件](../pi-ensemble/USE.md) | [Ensemble Plugin](en/integrations/ensemble-plugin.md) |
+| 整套体系怎样运转、哪里不适用 | [架构介绍](zh-CN/architecture.md) | [Architecture](en/architecture.md) |
+| 为什么这样设计、冲突时怎样取舍 | [设计哲学](zh-CN/philosophy.md) | [Philosophy](en/philosophy.md) |
 
 > 旧入口兼容页保留原路径：[adoption-brief.md](adoption-brief.md) · [upgrade-brief.md](upgrade-brief.md)
 

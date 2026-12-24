@@ -19,6 +19,8 @@ Written for everyday project owners—no software engineering jargon required. Y
 | Share your personal working habits across projects (optional) | [Blank preference template](../../ai-sop/templates/PREFERENCES.md) · [Real example](../../preferences/README.md) |
 | Optional settings for Pi | [Pi Setup](integrations/pi.md) |
 | Let the Lead start subtasks itself (optional plugin, needs Pi) | [Ensemble Plugin](integrations/ensemble-plugin.md) |
+| See how the whole system works and where it does not fit (optional reading) | [Architecture](architecture.md) |
+| See why it is designed this way and how to weigh trade-offs (optional reading) | [Philosophy](philosophy.md) |
 
 ## Three things to keep in mind
 
