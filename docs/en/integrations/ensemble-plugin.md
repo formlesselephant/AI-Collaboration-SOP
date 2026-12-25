@@ -16,7 +16,7 @@ Run this in a terminal, then reopen Pi:
 pi install git:github.com/formlesselephant/AI-Collaboration-SOP
 ```
 
-This downloads the whole repository, but Pi loads only the plugin. **Installing it does not turn it on.** Every project loads it, but it stays off and the footer shows `ensemble • off`. It starts subtasks only in projects where you run `/ensemble on`.
+This downloads the whole repository, but Pi loads only the plugin. **Installing it does not turn it on.** Every project loads it, but it stays off and the footer shows `ensemble • off`. It starts subtasks only in projects where you turn it on.
 
 | To do this | Do this |
 |---|---|
@@ -32,8 +32,8 @@ This downloads the whole repository, but Pi loads only the plugin. **Installing 
 ## Getting started
 
 1. Install it as above and open Pi in your project.
-2. Run `/ensemble on` and enter how many subtasks this project may run at once.
-3. Run `/ensemble models` and tick which models and thinking levels subtasks may use; see [Model list](#model-list). You can skip this, but then subtasks run on the Lead's own model and thinking level, so an expensive Lead means expensive subtasks.
+2. Run `/ensemble` to open the window; the cursor starts on `Ensemble  off`. Press `Enter`, type how many subtasks this project may run at once, and press `Enter` again to turn it on. Opening the window alone does not turn anything on.
+3. On the same page, open `Models` and tick which models and thinking levels subtasks may use; see [Model list](#model-list). You can skip this, but then subtasks run on the Lead's own model and thinking level, so an expensive Lead means expensive subtasks.
 4. State what you need as usual. The Lead decides whether to split the work and is notified when a subtask finishes. If you add a request midway, it reconsiders whether someone should check the work, and at the end it says which parts nobody else checked.
 
 Before it starts, the Lead considers what can be done independently and what someone else should check; it does small, closely related changes itself. While waiting for results, it should end its turn; a notification brings it back. While subtasks are running, idle waiting with commands like `sleep` is blocked. A short wait of a few seconds after starting a program is not.
@@ -59,7 +59,7 @@ The Lead allows what looks fine and denies what is unnecessary. Only when it jud
 
 The dialog offers `Allow once`, `Allow this kind for this session`, `Always allow`, and `Deny`. If one command falls into several categories, they are all listed together.
 
-Three things come straight to you, not to the Lead: using a model that is not on your list, using a thinking level you did not approve for that model, and going over the cost limit.
+Three things come straight to you, not to the Lead: using a model that is not on your list, using a thinking level you did not approve for that model, and [going over a budget](#budgets).
 
 **Ensemble's own settings and task records.** Subtasks cannot change them, even by asking you. You or the Lead can. When the Lead does, with a write tool or with a command, a dialog asks you. This includes restoring them by name with `git checkout` or `git restore`. Restoring everything at once, as in `git checkout -- .`, does not ask.
 
@@ -97,26 +97,48 @@ At 75% usage, the plugin suggests compacting when Pi is idle. If you keep going,
 
 | Command | What it does |
 |---|---|
-| `/ensemble` | Opens a floating window with tasks and cost. It updates itself, is not written into the session, and works while the Lead is busy. Tasks that need attention come first; finished ones show only as a count. `↑↓` selects a task, `Enter` opens details, `←` goes back, `a` shows finished tasks, `Esc` closes. In the details you can [stop or continue a task](#stop-or-continue-from-the-window). It closes by itself when a dialog needs your answer |
+| `/ensemble` | The one place for everything; you can open it at any time. It has a tasks page and a settings page, and `Tab` switches between them; see [The window](#the-window). This is all you normally need |
 | `/ensemble T001`, `/ensemble all` | Opens one task's details directly; opens with finished tasks shown |
-| `/ensemble parallel 5` | Changes how many subtasks may run at once, effective immediately. Lowering it does not stop running tasks |
-| `/ensemble models` | Lets you tick the [model list](#model-list): which models and thinking levels subtasks may use. Each change is saved right away |
+| `/ensemble parallel 5` | Changes how many subtasks may run at once, effective immediately. Lowering it does not stop running tasks. Without a number, it opens the window on that line |
+| `/ensemble models` | Opens the [model list](#model-list) page directly |
 | `/ensemble stop T001`, `stop all` | Stops one task or all of them and keeps their progress. You can add a reason, such as `stop T001 not needed for now`. Who stopped it and why is recorded and can be looked up from later sessions |
 | `/ensemble off`, `on` | Turns the plugin off or on; records are kept. Turning it off stops running tasks, and queued ones do not start |
 | `/ensemble take` | Takes over here when the original session is already closed but this one still shows `can only view` |
 
----
+Without a terminal interface (such as `pi --mode rpc`) there is no window and `/ensemble` only returns text. Run `/ensemble parallel 3` first, then `/ensemble on`.
 
-The bottom of the window shows the **project total**, with the Lead and subtasks listed separately. It keeps adding up when you change Lead sessions, restart, or resume an old session, and it includes compaction. Counting starts when this feature is installed; a resumed session is counted in full. Sessions with Ensemble off and view-only sessions are not counted. Prices come only from Pi. A model Pi has no price for shows `price unknown`; it is not counted as zero, and you do not need to enter anything.
+### The window
+
+It updates itself, is not written into the session, and works while the Lead is busy. `↑↓` selects, `Enter` opens or edits, `←` goes back, `Esc` closes. While you are typing a value, `Esc` only cancels that edit. **When a dialog needs your answer, the window closes by itself.** Saved changes are kept; a value you were still typing has to be entered again.
+
+- **Tasks page:** tasks that need attention come first; finished ones show only as a count, and `a` shows them. Once you have looked at a failure, an alert, or a task waiting for review, you can [mark it as read](#mark-as-read). In a task's details you can [stop or continue it](#stop-or-continue-from-the-window).
+- **Settings page:** you edit each setting on its own line. A change is saved and takes effect right away; if a value is not valid, the window says why.
+  - `Ensemble`: turns it on or off. Turning it off asks you to press `y`; running tasks stop and keep their progress. If another session is in charge, you take over here.
+  - `Run at once`: how many subtasks may run at the same time.
+  - `Models`: the [model list](#model-list).
+  - `Budget`: your [budgets](#budgets) and how much has been used.
+  - `More settings`: the time limit per task, how long without activity before a reminder, the re-read reminder after compaction, and the categories you chose `Always allow` for. You can only remove categories here; new ones are still added in the approval dialog.
+
+The bottom of the tasks page shows the **project total**, with the Lead and subtasks listed separately. It keeps adding up when you change Lead sessions, restart, or resume an old session, and it includes compaction. Counting starts when this feature is installed; a resumed session is counted in full. Sessions with Ensemble off and view-only sessions are not counted. Prices come only from Pi. A model Pi has no price for shows `price unknown`; it is not counted as zero, and you do not need to enter anything.
 
 ### Stop or continue from the window
 
 Open a task's details and press `s`:
 
 - **Running:** press `y` to stop it, or any other key to cancel. Progress is kept. The command it is running ends, but programs it put in the background may keep running.
-- **Stopped or interrupted:** press `y` to continue it with its original context, or any other key to cancel. Stopped tasks count as finished, so press `a` in the list to see them. If all slots are taken or another task is changing the same files, it waits in the queue. Going over the cost limit asks you first.
+- **Stopped or interrupted:** press `y` to continue it with its original context, or any other key to cancel. Stopped tasks count as finished, so press `a` in the list to see them. If all slots are taken or another task is changing the same files, it waits in the queue. Going over a budget asks you first.
 
 Queued, to-review, accepted, rejected, and failed tasks do not have this key. Only the session in charge of subtasks can do this; others can only view. The Lead is told when you stop or continue a task. To reopen a task you stopped, it must get your confirmation in a dialog first.
+
+### Mark as read
+
+Tasks that failed, were interrupted, have an alert, or wait for review stay in the list. When you have seen one and do not want to keep seeing it, select it in the list, or open its details, and press `r`. Press `r` again to undo.
+
+- **Failed, interrupted, or waiting for review:** once you move away from it, it joins the finished tasks; a task waiting for review is counted there as `not reviewed`. Press `a` to see them.
+- **Still running, with an alert:** the task stays in the list and only the red alert text is put away. You can still see it in the details.
+- The footer count goes down too. If the same task **fails, is interrupted, or delivers again, or raises a new alert, it shows up again**. It also shows up again if the Lead withdraws its review.
+
+**Read only means you have seen it, not that it is resolved.** The Lead is not told and still has to deal with it: a delivery waiting for review does not count as accepted, and tasks waiting for it do not start; a task with an open alert still cannot be accepted; and unfinished tasks are still brought up to the Lead after you change sessions. To close an old task you no longer want, have the Lead accept or reject it. Only the session in charge of subtasks can mark tasks; others can only view.
 
 ## Settings: `.pi/ensemble.json`
 
@@ -128,11 +150,13 @@ Queued, to-review, accepted, rejected, and failed tasks do not have this key. On
     "opendesign/deepseek-v4.1-flash": {
       "good": "small changes with a clear goal, tidying up, first drafts",
       "avoid": "architecture choices, the last check of a risky change",
-      "levels": ["low", "medium"]
+      "levels": ["low", "medium"],
+      "budgetUSD": 3
     },
     "openai/gpt-6-luna": {"good": "harder tasks, checking the work of others", "levels": ["medium", "high"]}
   },
   "allow": ["commit"],
+  "totalUSD": 20,
   "budgetUSD": 5,
   "timeoutMinutes": 60,
   "quietMinutes": 10,
@@ -140,24 +164,40 @@ Queued, to-review, accepted, rejected, and failed tasks do not have this key. On
 }
 ```
 
-Only `parallel` is required; it has no default and no upper limit. You can edit the file directly, and changes apply within about 15 seconds. If the file has a mistake, the plugin tells you and keeps the previous settings until it is fixed.
+You can change these in the window without touching the file. The one exception is `allow`: the window can only remove categories, and you add one by choosing `Always allow` in an approval dialog. Only `parallel` is required; it has no default and no upper limit. If you edit the file directly, changes apply within about 15 seconds. If the file has a mistake, the plugin tells you and keeps the previous settings until it is fixed.
 
-If you open Pi in a subfolder, the plugin looks upward for the project's file and stops at your home folder. **A file in your home folder only applies when you open Pi directly there, not to the projects below it**, so run `/ensemble on` once in each project.
+If you open Pi in a subfolder, the plugin looks upward for the project's file and stops at your home folder. **A file in your home folder only applies when you open Pi directly there, not to the projects below it**, so turn Ensemble on once in each project.
 
 - `models`: see [Model list](#model-list).
 - `allow`: standing approval. The categories listed here do not even ask the Lead. Options: `delete`, `commit`, `publish`, `send`, `secret`, `outside`, `system`, `kill`, `hook`, `run`.
-- `budgetUSD`: cost limit for subtasks, not counting the Lead. Once reached, new, continued, and queued tasks ask you first. Running tasks are not stopped; you are reminded once. Models without a price are not counted; you are told which ones when Ensemble starts.
+- `totalUSD`, `budgetUSD`, and the `budgetUSD` inside a model: see [Budgets](#budgets).
 - `timeoutMinutes`: stops a task after this long and raises an alert. If left out, there is no time limit, and the Lead is only reminded after `quietMinutes` without activity.
+
+### Budgets
+
+There are three limits, each checked on its own. All are optional; empty means no limit.
+
+| In the window | What it counts | In the settings file |
+|---|---|---|
+| `Whole project` | The Lead and all subtasks | `totalUSD` |
+| `All subtasks` | All subtasks, not the Lead | `budgetUSD` |
+| `Budget` of one model | What subtasks in this project spend on it, not the Lead | `budgetUSD` of that model in the list |
+
+- **At 80%:** you get one reminder, and the Lead is told too.
+- **Once used up:** every new, continued, or queued task asks you first: `Only this one`, `Raise the limit`, or `Deny`. `Raise the limit` opens the window on that line, and waiting tasks start by themselves once you raise it; if you close it without a change, you are asked again. `Deny` stops the task, and raising the limit later does not start it. The Lead must ask you before reopening it; you can [continue it from the window](#stop-or-continue-from-the-window).
+- **Running tasks and the Lead are not stopped**, so spending may go somewhat over.
+- Costs use the API prices in Pi. They add up from when this feature is installed, across sessions, and are not reset by day or month. **Models without a price are not counted.** The settings page says which ones; if a change made outside the window adds another, you are told once.
 
 ### Model list
 
-Run `/ensemble models`. **Models, prices, and supported thinking levels are read from Pi; you only tick what you approve**:
+Open `Models` on the settings page, or run `/ensemble models`. **Models, prices, and supported thinking levels are read from Pi; you only tick what you approve**:
 
 1. The list shows the models Pi can use now, with those already chosen first. Type to search.
 2. Press `Enter` on a model and use the space bar to tick the levels you approve. One ticked level makes the model available; with none ticked it leaves the list.
 3. `Good for` and `Not for` are one sentence each in your own words, and optional. Pi does not have this information, and it helps the Lead choose.
+4. `Budget` is this model's own [budget](#budgets), and optional.
 
-It is the same kind of window as `/ensemble`: `↑↓` select, `←` go back, `Esc` close, and it closes by itself when another prompt appears. Each change is saved right away and applies to new subtasks. Models that are no longer available come last and can be removed.
+Each change is saved right away and applies to new subtasks. For a model with no level ticked, the notes and budget you type are kept only until the window closes. Models that are no longer available come last and can be removed.
 
 The list is stored in the settings file above, which you can also edit directly:
 
@@ -189,15 +229,22 @@ Before changing versions, let running subtasks finish. Reopen Pi afterwards.
 
 **Three things change when you update from the plugin of the `v4.0.0` period:**
 
-- **Handwritten `price` values are no longer used.** A model without a price in Pi shows `price unknown`, and the cost limit does not cover it. You are told which ones when you turn Ensemble on.
-- **Settings in your home directory no longer affect the projects under it.** Projects that were turned on that way each need `/ensemble on` once.
+- **Handwritten `price` values are no longer used.** A model without a price in Pi shows `price unknown`, and budgets do not cover it. You are told which ones.
+- **Settings in your home directory no longer affect the projects under it.** Projects that were turned on that way each need to be turned on once.
 - For a listed model without levels, the Lead has to choose a level every time.
+
+**Two things change when you update from the `v4.1.0` plugin.** Your settings keep working:
+
+- `/ensemble on` no longer asks for the number of subtasks at the bottom of the screen; you enter it in [the window](#the-window).
+- When a budget is used up, there is no longer an option to allow everything for the session. Each task asks, and `Deny` stops that task. Tasks you had denied earlier that are still queued become stopped too.
 
 **Stay on one version:** add `@` and a tag or commit ID to the install command. `pi update` then leaves it alone. To return to the latest, install again without the `@` part.
 
 ```bash
-pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.1.0
+pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.2.0
 ```
+
+**Go back to `v4.1.0`:** use `@v4.1.0` instead of `@v4.2.0` above. After that, **the budgets for the whole project and for single models no longer work, and nothing tells you**; only `budgetUSD` for all subtasks remains. Tasks you marked as read are listed again as usual.
 
 **Go back to the plugin from before model selection:**
 
@@ -226,6 +273,9 @@ Records are kept in `.pi/ensemble/` and never go into Git. When you reopen after
 - Closing the Lead stops its running subtasks; they do not continue in the background.
 - Quota and rate-limit failures are recognized by the wording of the error, so some may be missed or mistaken. This only affects whether the failure notice includes the other models.
 - If a continued task reaches its output limit without writing any text in the last step, the saved draft may be from the step before. The task is still recorded as failed.
+- Budgets are checked each time a task starts, so several tasks running at once can go over together. Tasks already running are not stopped for going over.
+- If another plugin closes the budget dialog without an answer, it counts as pressing `Esc`, which means `Deny`, and the task stops. Just continue it.
+- Tasks you had denied in the older version that are still queued become stopped after the update, but no extra line is written to `log.jsonl`.
 - If you edit the settings file by hand, misspelled or repeated levels show up as they are in some prompts. Ticking them in `/ensemble models` avoids this.
 - In a terminal shorter than 8 lines, the bottom border of the floating window is cut off. If you widen the terminal while the window is open, it does not follow; close and reopen it.
 - The Lead cannot reopen a task you stopped, or open a new one with the same text, without asking you. If it opens a new task in different words, the plugin does not recognize it.

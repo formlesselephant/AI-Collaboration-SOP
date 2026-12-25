@@ -44,7 +44,7 @@ New setups default to **adaptive handoff**: after compaction or at stage shifts,
 
 You decide which models are allowed; the Lead picks from them each time. It looks at how hard the task is and what a mistake would cost, uses a cheaper model when that is good enough, and prefers a different model for checking someone else's work. It asks you before using anything outside your list. You can also skip the list: subtasks then use the Lead's own model by default, so an expensive Lead means expensive subtasks.
 
-With the Ensemble plugin, run `/ensemble models` and tick your choices ([steps](integrations/ensemble-plugin.md#model-list)):
+With the Ensemble plugin, run `/ensemble` and tick your choices under `Models` on the settings page ([steps](integrations/ensemble-plugin.md#model-list)):
 
 - **Two or three models are enough to start:** a cheap one for everyday work, and a strong one for hard tasks and checking. Tick only the thinking levels you are willing to pay for.
 - **In `Good for` and `Not for`, write what you have found from using the model.** One sentence is enough: what to give it, and what not to. If you have not used it yet, leave them empty and fill them in later.
@@ -54,7 +54,8 @@ With the Ensemble plugin, run `/ensemble models` and tick your choices ([steps](
   | Very strong | Good for changes across several files and for final checks |
   | Cheap | Good for editing docs and adding tests; do not let it decide the architecture |
 
-- **`price unknown` means not known, not free.** Pi has no price for that model, so the cost total leaves it out and the cost limit does not cover it. To control spending, choose models with a price, or check the bill with the provider.
+- **`price unknown` means not known, not free.** Pi has no price for that model, so the cost total leaves it out and budgets do not cover it. To control spending, choose models with a price, or check the bill with the provider.
+- **To cap spending, set a [budget](integrations/ensemble-plugin.md#budgets).** You can set one each for the whole project, all subtasks, and a single model. Once one is used up, starting more tasks asks you first; running tasks are not stopped.
 - **Ticking a model means you agree to send task content to its provider.**
 
 Without the plugin, tell the Lead which model to use for small fixes and which for hard work, and ask it to record that in the project rules.

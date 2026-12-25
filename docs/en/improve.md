@@ -65,7 +65,7 @@ To share feedback, open an issue on the public repository: <https://github.com/f
 
 Include four details:
 
-1. **Version in use:** which rule version you are running (for example, `v4.1.0`);
+1. **Version in use:** which rule version you are running (for example, `v4.2.0`);
 2. **What happened:** the trigger and concrete outcome;
 3. **What you want instead:** what to cut, shorten, or clarify;
 4. **Where it would not apply:** any project types or cases where your suggestion should not be used.

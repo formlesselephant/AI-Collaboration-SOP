@@ -48,7 +48,7 @@ Finish with a quick check: without reading past chat history, could a fresh sess
 ## Evaluating a rule upgrade
 
 ```text
-Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v4.0.0] to [target version, e.g. v4.1.0].
+Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v4.1.0] to [target version, e.g. v4.2.0].
 Check four things:
 1. Rule diffs: compare the original snapshot, target snapshot, and local habits. If you find "same ID, different text" (same version label, locally edited text), flag it and stop—do not overwrite.
 2. Personal preferences entry: check whether our entry file includes the "read adopted personal preferences" line—otherwise old copies will not find them.

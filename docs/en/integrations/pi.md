@@ -114,9 +114,9 @@ If the plugin is unavailable or fails to load, preserve the workspace and fall b
 Optional; needs Pi 1.11.0. With it, the Lead starts subtasks, collects results, checks them, and carries on without you relaying anything. It also reminds the Lead to re-read the project rules after compaction.
 
 1. In a terminal, run `pi install git:github.com/formlesselephant/AI-Collaboration-SOP`, then reopen Pi. You only need to do this once. To update, uninstall, or install for one project only, see [Install](ensemble-plugin.md#install).
-2. In the project where you want it, run `/ensemble on` and enter how many subtasks this project may run at once.
-3. To let subtasks use other models, run `/ensemble models` and tick them. If you skip this, they use the Lead's own model. For how to choose, see [Which model should a subtask use?](../playbook.md#which-model-should-a-subtask-use).
-4. State what you need as usual. Run `/ensemble` whenever you want to see progress.
+2. In the project where you want it, run `/ensemble` to open the window. Press `Enter` on `Ensemble  off`, type how many subtasks this project may run at once, and press `Enter` again to turn it on.
+3. To let subtasks use other models, open `Models` on the same page and tick them. If you skip this, they use the Lead's own model. For how to choose, see [Which model should a subtask use?](../playbook.md#which-model-should-a-subtask-use).
+4. State what you need as usual. Run `/ensemble` to see progress, change settings, or set budgets.
 
 Sensitive or high-risk actions pause and go to the Lead, which asks you only if it judges the risk too high. For what triggers a question, how to stop tasks, and settings, see the [plugin guide](ensemble-plugin.md). Ensemble works without it: use another delegation tool if you have one, or relay by hand.
 
@@ -125,12 +125,16 @@ Two things to know before you use it:
 - **The reminder after compaction works only if the project has `docs/ai/CONTROL.md`.** It asks the Lead to re-read `AGENTS.md`, `docs/ai/CONTROL.md`, and `docs/ai/DECISIONS.md`. If you use other file names, state in your project rules what to re-read after compaction.
 - **The plugin may not stop overwriting files inside the project, or payments.** For these, the Lead must ask you first, following your project rules.
 
-**What has been verified** (2026-12-24):
+**What has been verified** (2026-12-25):
 
-- **Used for real:** starting, delivering, checking, and continuing subtasks in one small, brand-new project with one low-cost model; also opening the floating window, continuing an interrupted task, and then stopping it. All of this was with earlier versions. `v4.0.0` then ran three subtasks in another small project: one accepted, one rejected, one stopped, with at most two at a time. The prompts guard against mistakes; they are not a security sandbox.
+- **Used for real**, always by the same user in small, brand-new projects:
+  - Earlier versions: starting, delivering, checking, and continuing subtasks with one low-cost model; opening the floating window, continuing an interrupted task, and then stopping it.
+  - `v4.0.0`: three subtasks in another small project: one accepted, one rejected, one stopped, with at most two at a time.
+  - `v4.1.0`: 17 subtasks in yet another small project, using four models from the list. Two replies were cut off and two could not reach the service; all four were recorded as failed instead of delivered. Instructions were added midway, and subtasks paused for the Lead's decision before high-risk actions.
+  - The trial build before `v4.2.0`: four more subtasks in that same project, all accepted. This used the single window, per-model budgets, the reminder at 80%, and marking tasks as read. After the trial, two small things changed: how budget reminders appear in the terminal, and a task marked as read now shows up again if the Lead withdraws its review. The final build has not started real subtasks.
+- **We cannot yet tell whether the Lead picks models by difficulty.** The prompts guard against mistakes; they are not a security sandbox.
 - **Tried with a real model only in made-up projects:** questions from subtasks, alerts, the prompt that asks you to decide, and reviewing results after a manual compaction.
-- **Automated tests only:** changing a task midway, waiting for an earlier task to finish, queuing when two tasks write the same file, the spending limit, and checking state after compaction before starting new tasks.
-- **Automated tests and non-author review only:** the short notice while the Lead is busy, reconsidering a check when you add a request, asking you before the Lead reopens a task you stopped, and the project total cost; also what was added after `v4.0.0`: choosing models and thinking levels, ticking models in a list, and not counting a cut-off reply as delivered. The author has opened the model list in their own Pi, without starting any subtask. **The current version has not been used to start subtasks with a real model.**
-- **Automated tests only, not checked by anyone else:** small fixes to the text color and the selected-row background in the two windows.
-- **Not tried:** Claude or Gemini as the plugin's model, existing projects with history, and whether the Lead really re-reads the rules after a natural compaction in Pi.
+- **Automated tests only:** waiting for an earlier task to finish, queuing when two tasks write the same file, and checking state after compaction before starting new tasks.
+- **Automated tests and non-author review only:** the budgets for the whole project and for all subtasks, the dialog shown once a budget is used up, the short notice while the Lead is busy, reconsidering a check when you add a request, and asking you before the Lead reopens a task you stopped.
+- **Not tried:** Claude and Gemini have only been used for subtasks (Claude as one small model through a third-party service), and we have not verified either as the Lead; existing projects with history; and whether the Lead really re-reads the rules after a natural compaction in Pi.
 - For rare missed questions and display issues, see [known limits](ensemble-plugin.md#known-limits).
