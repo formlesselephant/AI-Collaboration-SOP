@@ -34,7 +34,7 @@ This downloads the whole repository, but Pi loads only the plugin. **Installing 
 1. Install it as above and open Pi in your project.
 2. Run `/ensemble` to open the window; the cursor starts on `Ensemble  off`. Press `Enter`, type how many subtasks this project may run at once, and press `Enter` again to turn it on. Opening the window alone does not turn anything on.
 3. On the same page, open `Models` and tick which models and thinking levels subtasks may use; see [Model list](#model-list). You can skip this, but then subtasks run on the Lead's own model and thinking level, so an expensive Lead means expensive subtasks.
-4. State what you need as usual. The Lead decides whether to split the work and is notified when a subtask finishes. If you add a request midway, it reconsiders whether someone should check the work, and at the end it says which parts nobody else checked.
+4. State what you need as usual. The Lead decides whether to split the work and is notified when a subtask finishes. It makes small, closely related changes itself; before taking on any other large part alone, it should say in one sentence why it is not splitting it, and it should start closing reviews and regression tests together when they can run at the same time. The plugin does not check whether it follows these two instructions. If you add a request midway, it reconsiders whether someone should check the work, and at the end it says which parts nobody else checked and [looks back on its own](#looking-back-at-closeout).
 
 Before it starts, the Lead considers what can be done independently and what someone else should check; it does small, closely related changes itself. While waiting for results, it should end its turn; a notification brings it back. While subtasks are running, idle waiting with commands like `sleep` is blocked. A short wait of a few seconds after starting a program is not.
 
@@ -69,11 +69,12 @@ Three things come straight to you, not to the Lead: using a model that is not on
 
 - Deleting folders that can be regenerated, such as `node_modules` or `dist`, or anything inside them, does not ask. Deleting many files at once with `*` or `xargs` does.
 - If the plugin cannot tell which folder a command will delete in, it asks. With `cd folder && … && rm …`, joined by `&&` all the way, it uses the new folder. With semicolons, line breaks, conditions, or loops, it stays silent only if every folder visited is fine.
-- A subtask deleting a temporary folder it just created does not ask if all three hold: the folder and everything in it appeared after this round started; it is inside the project; and Git does not track it. If any of these is unclear, it asks as usual—for example, when the path contains a variable, the same command also has `mv` or `ln`, or another task is using that folder. What was deleted is logged.
+- If a path or command name is a variable, the plugin works out its value first and then judges, for every category, not just deletions: `D=dist; rm -rf $D` does not ask, `G=git; $G push` does. It uses only assignments written in the same command, `$(pwd)`, and `$(mktemp -d)`. `mktemp` can fail and leave the variable empty, so `T=$(mktemp -d); rm -rf $T/*` asks, while `T=$(mktemp -d) && rm -rf "$T"` does not. If the value is uncertain, such as one that is read in, comes from the environment, or changes inside a condition or loop, deletions ask as before.
+- A subtask deleting a temporary folder it just created does not ask if all three hold: the folder and everything in it appeared after this round started; it is inside the project; and Git does not track it. If any of these is unclear, it asks as usual—for example, when the path contains a variable whose value cannot be worked out, the same command also has `mv` or `ln`, or another task is using that folder. What was deleted is logged.
 
 The plugin judges by time only and **cannot tell who created a folder**. While a subtask is running, an uncommitted folder that you, the Lead, or another subtask created with a command may be taken for its own. Keep important new files outside the project, or record them in Git first (`git add`).
 
-The plugin recognizes common command forms only. It guards against mistakes; it is not a security sandbox. It cannot see what happens inside a script (`npm run deploy`, or a deletion inside `python -c`), or code that is downloaded to a file first and run in a later step.
+The plugin recognizes common command forms only. It guards against mistakes; it is not a security sandbox. It cannot see what happens inside a script (`npm run deploy`, or a deletion inside `python -c`), or code that is downloaded to a file first and run in a later step. When a variable's value is uncertain, it may also miss categories other than deletion.
 
 ---
 
@@ -84,6 +85,12 @@ The plugin recognizes common command forms only. It guards against mistakes; it 
 When a subtask delivers, asks, or fails, the terminal shows a one- or two-line summary; press `Ctrl+O` to expand it. The Lead always receives the full text. If the Lead is busy, it first gets a one-line "delivered" notice between two of its steps, so it can look right away, and the full text once it is free. Alerts are never shortened. However long a command awaiting approval is, the summary, dialog, and log show the risky parts first and say how many characters were cut.
 
 The footer keeps one line of progress, such as `ensemble • 1 running, 1 to review`. With no task to follow up it shows `ensemble • on`, and when Ensemble is off, `ensemble • off`. It shows nothing when another session is in charge. The footer and `/ensemble` never enter the model's context and cost nothing.
+
+---
+
+## Looking back at closeout
+
+While Ensemble is on, the Lead's instructions always include this: when a piece of work is done, look back once without being asked and suggest at most three things to change, drop, or keep, or say there is nothing. If something could happen in other projects too, it asks whether to pass it on to the Ensemble maintainers. **The Lead only suggests; nothing is changed or passed on until you agree.** This is an instruction, not a check: the plugin cannot tell whether the Lead followed it. See [Retrospectives & Improvement](../improve.md).
 
 ---
 
@@ -225,7 +232,7 @@ When a subtask fails because of a quota or rate limit, the notice includes the o
 
 ## Upgrade and roll back
 
-Before changing versions, let running subtasks finish. Reopen Pi afterwards.
+Before changing versions, let running subtasks finish. Reopen Pi afterwards. **If you are skipping versions, read the section for your current version and every one below it.**
 
 **Three things change when you update from the plugin of the `v4.0.0` period:**
 
@@ -238,13 +245,20 @@ Before changing versions, let running subtasks finish. Reopen Pi afterwards.
 - `/ensemble on` no longer asks for the number of subtasks at the bottom of the screen; you enter it in [the window](#the-window).
 - When a budget is used up, there is no longer an option to allow everything for the session. Each task asks, and `Deny` stops that task. Tasks you had denied earlier that are still queued become stopped too.
 
+**Two things change when you update from the `v4.2.0` plugin.** Your settings keep working:
+
+- **What it asks about changes.** If a path or command name is a variable, the plugin now works out its value before judging. Safe deletions no longer ask over and over; pushing, reading secrets, and writing to system folders through a variable did not ask before and now do. Two rare forms that used to ask may now go through; see the last item in [Known limits](#known-limits).
+- The Lead has two more standing instructions: [look back at closeout](#looking-back-at-closeout), and explain why it is not splitting a large part before doing it alone, starting closing reviews and regression tests together when they can run at the same time.
+
 **Stay on one version:** add `@` and a tag or commit ID to the install command. `pi update` then leaves it alone. To return to the latest, install again without the `@` part.
 
 ```bash
-pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.2.0
+pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.3.0
 ```
 
-**Go back to `v4.1.0`:** use `@v4.1.0` instead of `@v4.2.0` above. After that, **the budgets for the whole project and for single models no longer work, and nothing tells you**; only `budgetUSD` for all subtasks remains. Tasks you marked as read are listed again as usual.
+**Go back to `v4.2.0`:** use `@v4.2.0` instead of `@v4.3.0` above. After that, **pushing, reading secrets, and writing to system folders through a variable no longer ask, and nothing tells you**; safe deletions ask more than needed again, and the two instructions above are gone. Your settings and task records keep working.
+
+**Go back to `v4.1.0`:** use `@v4.1.0` instead. On top of the above, **the budgets for the whole project and for single models no longer work, and nothing tells you**; only `budgetUSD` for all subtasks remains. Tasks you marked as read are listed again as usual.
 
 **Go back to the plugin from before model selection:**
 
@@ -281,5 +295,6 @@ Records are kept in `.pi/ensemble/` and never go into Git. When you reopen after
 - The Lead cannot reopen a task you stopped, or open a new one with the same text, without asking you. If it opens a new task in different words, the plugin does not recognize it.
 - Commands with a coincidentally matching name, such as `git checkout -b .pi`, ask once more than needed.
 - Three rare forms may go through without asking: a `cd` that fails, followed by reading secrets, changing settings, or reading files outside the project; functions or loops that change folders several times in a different order from how they are written; and scripts run with `source` that change folders themselves.
+- Two more rare forms may let a deletion through without asking: changing folders in a pipeline with parentheses, such as `cd /tmp | (ls) && rm -rf src`, with or without variables; and giving a variable an alias with `declare -n`, then changing its value through the alias.
 
 For what has and has not been tested, see [Pi Setup](pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).

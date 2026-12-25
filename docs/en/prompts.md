@@ -48,7 +48,7 @@ Finish with a quick check: without reading past chat history, could a fresh sess
 ## Evaluating a rule upgrade
 
 ```text
-Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v4.1.0] to [target version, e.g. v4.2.0].
+Evaluate in read-only mode upgrading [Project Name] from [old version, e.g. v4.2.0] to [target version, e.g. v4.3.0].
 Check four things:
 1. Rule diffs: compare the original snapshot, target snapshot, and local habits. If you find "same ID, different text" (same version label, locally edited text), flag it and stop—do not overwrite.
 2. Personal preferences entry: check whether our entry file includes the "read adopted personal preferences" line—otherwise old copies will not find them.
@@ -128,7 +128,7 @@ Stop after the checklist and wait for my item-by-item approval.
 
 ```text
 Run a quick retrospective on [this piece of work / this stage]. Propose only—do not write files or send anything out.
-Answer three questions: where did we waste effort, which practice should change or be removed, and what is worth keeping?
+Answer three questions: where did we waste effort, which practice should change or be removed, and what is worth keeping? Also check whether the last change I approved has helped. At most three points, each tied to something that really happened.
 For any suggestion, state what happened, the impact, the smallest change, and what would show the change was wrong; look to cut or shorten before adding.
 If nothing needs changing, say so directly without padding. Wait for my decision.
 ```

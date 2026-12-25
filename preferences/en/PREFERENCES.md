@@ -1,6 +1,6 @@
-# My Personal Collaboration Preferences · 50 Confirmed Items
+# My Personal Collaboration Preferences · 51 Confirmed Items
 
-**P2** · 2026-12-23 (+08:00) · Formal personal baseline · Readable by all models and sessions I use; published for others to reference
+**P3** · 2026-12-25 (+08:00) · Formal personal baseline · Readable by all models and sessions I use; published for others to reference
 
 > **Translation note:** This is an English translation of the [Simplified Chinese original](../PREFERENCES.md). Item numbers and meanings are unchanged; if any wording differs, **the Simplified Chinese original governs**.
 
@@ -96,6 +96,7 @@ The right action is to compare costs while keeping Option A's condition and Opti
 | E08 | Keep promising long-term ideas that cannot be built right now. | Mark when to revisit; never disguise an idea as a committed task. |
 | E09 | Preserve existing habits, working designs, and rollback paths during upgrades. | Check new capabilities against old choices; don't tear down what works or resurrect withdrawn items on rollback. |
 | E10 | Abstract and evaluate project lessons before deciding whether to generalize them. | Separate local optimizations from general principles; don't copy blindly or disclose across projects. |
+| E11 | For base tools such as plugins and hooks, write the interface and prompts in English; keep talking to me in Chinese. | Covers only the text built into the tool; the language of documents follows the request at hand. |
 
 ## F · Learning & Research
 
@@ -110,7 +111,7 @@ The right action is to compare costs while keeping Option A's condition and Opti
 ## Applicability, Changes & Withdrawal
 
 - **Who & scope:** My own collaboration habits. A–D and F apply to matching communication, decision, collaboration, and learning situations; E reflects my personal approach to design and engineering and is not automatically a team rule or universal philosophy. When the session, project, or user changes, check who is involved and what was actually adopted. No need to re-ask unchanged, verifiable choices.
-- **Version history:** P2 changes only visibility and maintenance; all 50 items match P1. P1 is the first formal version, replacing earlier draft wording—especially retiring the old "natural language first" phrasing of B01. Each project records its own adoption and exceptions in its own entry file. Confirmed personal preference, local adoption, actual loading, and outcome are four separate things.
+- **Version history:** P3 only adds E11; the other 50 items match P2. P2 changes only visibility and maintenance; all 50 items match P1. P1 is the first formal version, replacing earlier draft wording—especially retiring the old "natural language first" phrasing of B01. Each project records its own adoption and exceptions in its own entry file. Confirmed personal preference, local adoption, actual loading, and outcome are four separate things.
 - **Per-item changes:** Use item IDs or plain language to name what changes, scope, start point, and exceptions (e.g., "skip F02 this turn and give the direct answer" does not alter long-term choices). Keep withdrawing a project exception, stopping project adoption, and changing future defaults separate; apply explicit immediate stops first. Cancelling a new value does not resurrect an old one. Check differences first if items are split, merged, or reworded.
 - **Who may read:** All models and sessions I use—including Claude, GPT, Gemini, and models used via Pi. Published with Ensemble for reference. Any future preferences not meant to be public stay local and are not added here.
 - **How updates work:** I state changes in plain language; my designated maintenance Lead lists the diff, updates both this file and the daily summary after I confirm, bumps the version, and syncs my local read-only copy with verification. Edit only in the Ensemble maintenance repo, never directly in copies; other sessions are read-only.

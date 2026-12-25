@@ -14,9 +14,9 @@ A workflow stays useful only when real projects trim what slows them down and pa
 2. Which habit or rule should change—or be dropped altogether?
 3. What actually helped and is worth keeping?
 
-If nothing needs changing, the Lead says so in one sentence rather than padding a list. Urgent risks never wait for a retrospective; handle them immediately under [Recovery](recovery.md).
+It raises at most three points, each tied to something that really happened, and checks whether the last change you approved has helped. If nothing needs changing, the Lead says so in one sentence rather than padding a list. Urgent risks never wait for a retrospective; handle them immediately under [Recovery](recovery.md).
 
-Remember that the Lead is not a background service. It cannot wake up on its own when nobody is talking to it, and another tab finishing will not ping it. If it forgets to run a review at closeout, nudge it with the [Prompt the Lead for a retrospective](prompts.md#prompt-the-lead-for-a-retrospective) card.
+Remember that the Lead is not a background service. It cannot wake up on its own when nobody is talking to it, and another tab finishing will not ping it. In projects using the [Ensemble plugin](integrations/ensemble-plugin.md#looking-back-at-closeout), the Lead's instructions always include this. If it forgets to run a review at closeout, nudge it with the [Prompt the Lead for a retrospective](prompts.md#prompt-the-lead-for-a-retrospective) card.
 
 ---
 
@@ -39,7 +39,7 @@ Here is a **fictional example** (not a real incident):
 
 Local tweaks and upstream feedback are two separate decisions:
 
-- **Changing your own project:** your go-ahead is enough. Once approved, the Lead records the change in your project rules or existing notes outside `ai-sop/`—**never inside the portable pack**, and without creating a separate tracker. Note when to check whether it helped; if not, propose reverting it.
+- **Changing your own project:** your go-ahead is enough. Once approved, the Lead records the change in your project rules or existing notes outside `ai-sop/`—**never inside the portable pack**, and without creating a separate tracker. First, work out where the change belongs: something specific to this project goes in the project rules; a habit you want to keep across projects goes in your own preferences, and some changes belong in a tool or plugin setting—either of these needs your separate approval; a problem with the rules themselves goes to the maintainers, as below. If unsure, change only this project. The control file gets one line: what was proposed (or "none"), what you decided, and when to check whether it helped; if it did not, the Lead proposes reverting it.
 - **Telling the maintainers:** for lessons that apply beyond this project, the Lead must **ask you a second time**. **Approving feedback does not approve changing the rules.**
 
 With no reply from you, the Lead writes nothing and sends nothing. Waiting on upstream never stops you from fixing your own project first.
@@ -65,7 +65,7 @@ To share feedback, open an issue on the public repository: <https://github.com/f
 
 Include four details:
 
-1. **Version in use:** which rule version you are running (for example, `v4.2.0`);
+1. **Version in use:** which rule version you are running (for example, `v4.3.0`);
 2. **What happened:** the trigger and concrete outcome;
 3. **What you want instead:** what to cut, shorten, or clarify;
 4. **Where it would not apply:** any project types or cases where your suggestion should not be used.

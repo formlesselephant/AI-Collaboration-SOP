@@ -42,11 +42,13 @@ const tick=(t,i)=>{while(i<t.length&&t[i]!=='`')i+=t[i]==='\\'?2:1;return Math.m
 // 拆成若干段：一串词是一条命令，一个字符串是另要检查的脚本（$(…)、<(…) 里的、喂给 shell 的 here-doc）。其他 here-doc 正文跳过。
 // {op} 是分隔符，scan 靠它判断现在可能在哪些目录。
 // 喂给 shell 的正文先存进 bodies，原处留一个 \0 序号 \0，拆到那条命令时再放回，前后的 cd 才不会算错
-function split(src,bodies){
-  const parts=[];
+// keep：变量引用留着标记，scan 要靠它算值；不要就还原成原文
+const VAR=/\$(?:([A-Za-z_]\w*)|\{([A-Za-z_]\w*)(?::?\?[^}$`]*)?\})/y,TOKEN=/\x02(\w+)\x02([^\x03]*)\x03/g,plain=w=>w.replace(TOKEN,(_,n,o)=>o);
+function split(src,bodies,keep){
+  const parts=[],fed=parts.fed=new Set(),ref=i=>{VAR.lastIndex=i;const m=VAR.exec(text);return m&&{end:VAR.lastIndex-1,mark:`\x02${m[1]??m[2]}\x02${m[0]}\x03`};}; // fed：哪几段是喂给另一个 shell 的
   const text=src.replace(/(?<!<)<<-?\s*\\?(['"]?)([^\s'"\\;&|<>()]+)\1([^\n]*)\n([\s\S]*?)\n\s*\2(?=\n|$)/g,(_,q,tag,tail,body,at)=>(src.slice(src.lastIndexOf('\n',at)+1,at)+tail).split(/[\s|;&()"'`]+/).some(isShell)?`\0${bodies.push(body)-1}\0${tail}`:tail).replace(/\\\n/g,' ');
-  let words=[],w=null,piped=false,joined=false,subs=[],held=[];const word=()=>{if(w!==null)words.push(w);w=null;};
-  const end=()=>{word();if(words.length){Object.assign(words,{piped,subs});piped=false;parts.push(words);}parts.push(...held);words=[];subs=[];held=[];};
+  let words=[],w=null,piped=false,joined=false,subs=[],held=[];const word=()=>{if(w!==null)words.push(keep?w:plain(w));w=null;};
+  const end=()=>{word();if(words.length){Object.assign(words,{piped,subs});piped=false;parts.push(words);}for(const h of held){fed.add(parts.length);parts.push(h);}words=[];subs=[];held=[];};
   const mark=op=>{end();parts.push({op});joined=false;};
   const sub=(from,to)=>{const s=text.slice(from,to);parts.push(s);subs.push(s);return to;};
   const inner=j=>{const two=text[j]==='$'&&text[j+1]==='(';if(two)return sub(j+2,close(text,j+2));if(text[j]==='`')return sub(j+1,tick(text,j+1));}; // 命令里套的命令，返回它的结尾
@@ -57,12 +59,14 @@ function split(src,bodies){
     else if(c==='"'){
       let j=i+1,s='';
       while(j<text.length&&text[j]!=='"'){
-        const e=inner(j);if(e!==undefined){s+='$()';j=e+1;}
+        const e=inner(j),v=text[j]==='$'&&ref(j);if(e!==undefined){s+='$()';j=e+1;}
+        else if(v){s+=v.mark;j=v.end+1;}
         else{if(text[j]==='\\')j++;s+=text[j]??'';j++;}
       }
       w=(w??'')+s;i=j;
     }
     else if(c==='\\'){w=(w??'')+(n??'');i++;}
+    else if(c==='$'&&ref(i)){const v=ref(i);w=(w??'')+v.mark;i=v.end;}
     else if(c==='#'&&w===null){while(i+1<text.length&&text[i+1]!=='\n')i++;}
     else if(text.startsWith('<<<',i)){word();words.push('<<<');i+=2;}
     else if((c==='<'||c==='>')&&n==='('){i=sub(i+2,close(text,i+2));w=(w??'')+'$()';}
@@ -205,22 +209,79 @@ function judge(raw,root,cwd,found,chain,bodies,dirs,seen){
   }
   return back;
 }
+// ---- 变量：先算出它可能是哪些值，再拿每个值各判断一遍 ----
+// 一个变量对应一组可能的值；null 是算不准，照原文留着 $X，删除因此照旧会问；FAIL 是 mktemp 没成功，值是空的，只用来判断删除。可以多算，不能少算
+const NONE=[null],MANY=32,FAIL='\x02',MKTEMP=path.join(TMP[0],'mktemp.XXXX'),both=(a,b)=>new Map([...new Set([...a.keys(),...b.keys()])].map(n=>[n,new Set([...a.get(n)??NONE,...b.get(n)??NONE])]));
+const LEAD=/^(if|then|elif|else|do|while|until|[!{}])$/,DECL=/^(export|declare|typeset|local|readonly)$/,ASSIGN=/^([A-Za-z_]\w*)(\+?)=([\s\S]*)$/;
+const bare=w=>{w=w.filter((v,i)=>v!=='>'&&w[i-1]!=='>');while(LEAD.test(w[0]??''))w=w.slice(1);return w;};
+// 只是赋值的命令：给出每个变量名和等号后面的内容；odd 是值会被改写的写法（-i、+= 等）
+function assigns(x){
+  let w=bare(x),odd=false,decl=false;if(DECL.test(w[0]??'')){decl=true;w=w.slice(1);while(w[0]?.startsWith('-')){odd||=!/^-[xrg]+$/.test(w[0]);w=w.slice(1);}w=w.filter(v=>ASSIGN.test(v));}
+  const m=w.map(v=>v.match(ASSIGN));return m.length&&m.every(Boolean)?m.map(([,name,plus,value])=>({name,value,decl,odd:odd||!!plus})):[];
+}
+// 会在别处悄悄改变量的命令：之后什么都不敢算准
+const wild=w=>{const c=base(w[0]),a=w.slice(1);return/^(eval|source|\.|trap|alias|unalias)$/.test(c)||(DECL.test(c)||/^(read|unset|mapfile|readarray|getopts|let)$/.test(c))&&a.some(v=>/^[^=]*\$/.test(v))||c==='printf'&&!!a[0]?.startsWith('-v');};
+// 这个名字在命令里只以“赋值”和“取值”两种样子出现，而且每处赋值都认得，才算得准；read、unset、+=、数组、${X:=…} 等都不算。只读的（改不动）和 PWD 这类由 bash 自己改的，赋过值也不算
+function settled(text,cmds){
+  const seen=new Map(),count=new Map(),ifs=/(?<!\w)IFS(?!\w)/.test(text),fixed=/(?<!\w)readonly(?!\w)|(declare|typeset|local|export)\s+-\w*r/.test(text);for(const x of cmds)for(const{name}of assigns(x))count.set(name,(count.get(name)??0)+1);
+  return n=>{if(!seen.has(n)){const at=text.match(new RegExp(`(?<![\\w$])${n}=`,'g'))?.length??0,odd=new RegExp(`(?:^|[\\s("';,&|])${n}(?!\\w)(?!=(?!\\())|\\$\\{[#!]?${n}(?!\\w)(?!\\}|:?\\?)|\\(\\([^)]*(?<!\\w)${n}(?!\\w)`).test(text);seen.set(n,{ok:!ifs&&!odd&&at===(count.get(n)??0)&&!(fixed&&at>1)&&!(at&&/^(PWD|OLDPWD|HOME|UID|EUID|PPID|RANDOM|SECONDS|LINENO|_|BASH.*)$/.test(n)),count:at});}return seen.get(n);};
+}
+// 把一条命令里的变量换成可能的值；同一个变量在各处取同一个值。组合太多就不换
+function fill(x,values){
+  const names=[...new Set(x.flatMap(w=>[...w.matchAll(TOKEN)].map(m=>m[1])))];let picks=[new Map()];
+  for(const n of names){const v=[...values(n)].sort((a,b)=>(a===null)-(b===null));if(picks.length*v.length>MANY)return[Object.assign(x.map(plain),{raw:true})];picks=picks.flatMap(p=>v.map(y=>new Map(p).set(n,y)));}
+  return picks.flatMap(p=>{
+    const fail=names.some(n=>p.get(n)===FAIL),put=w=>w.replace(TOKEN,(_,n,o)=>p.get(n)===FAIL?'':p.get(n)??o),known=w=>[...w.matchAll(TOKEN)].some(m=>p.get(m[1])!==null),full=x.flatMap(w=>{const v=put(w);return v||!known(w)?[v]:[];});
+    const lost=full.length<x.length,out=[Object.assign(full,{lost,fail})];
+    if(x.some(w=>known(w)&&/\s/.test(put(w))))out.push(Object.assign(x.flatMap(w=>known(w)?put(w).split(/\s+/).filter(Boolean):[put(w)]),{lost,fail})); // 没加引号时会按空格拆开；分不清有没有加，两种都判断
+    return out;
+  });
+}
+// 等号后面的内容可能是哪些值：[这一串里, 之后]。mktemp 失败时是空的，只有 && 能保证它成功了
+function worth(x,{value,decl,odd},values,dirs){
+  if(odd)return[NONE,NONE];
+  if(value==='$()'&&x.subs?.length===1){
+    const sub=split(x.subs[0],[]),w=sub.length===1&&Array.isArray(sub[0])?bare(sub[0]):[];if(w.join(' ')==='pwd')return[dirs,dirs];
+    if(w[0]==='mktemp'){const a=w.slice(1),t=opt(a,'t')[0]??'',name=a.filter((v,i)=>!v.startsWith('-')&&a[i-1]!=='-t');if(a.every(v=>!v.startsWith('-')||/^-[dqt]+$/.test(v))&&!(t+name).includes('$')&&!t.includes('/')&&name.length<2){const v=name[0]??MKTEMP;return[decl?[v,FAIL]:[v],[v,FAIL]];}}
+    return[NONE,NONE];
+  }
+  const v=[...new Set(fill([value],values).flatMap(y=>y.raw||y.fail?NONE:y.length===1?[y[0]]:y.length?NONE:['']).map(y=>y===null||/\$/.test(y.replace(/^(\$HOME|\$\{HOME\})(?=\/|$)/,''))?null:y))];return[v,v];
+}
 // 命中的那一段写回一行，$(…) 里的内容补回去；管道连前面几段一起，才看得出喂了什么
 const show=x=>{let n=0;return x.map(v=>/^[\w@%+=:,./~*?$(){}[\]<>!-]+$/.test(v)?v:`'${v}'`).join(' ').replace(/\$\(\)/g,()=>`$(${x.subs?.[n++]??''})`);};
-function scan(command,root,cwd,found,bodies=[],dirs=[cwd],seen=dirs){
-  const parts=split(command,bodies),cmds=parts.filter(Array.isArray),outer=[];let chain=[],begin=cwd,maybe=false,from=dirs; // cwd 是最可能在的目录，begin 是这一串命令开始时的
+function scan(command,root,cwd,found,bodies=[],dirs=[cwd],seen=dirs,vars=new Map()){
+  const parts=split(command,bodies,true),cmds=parts.filter(Array.isArray),raw=new Map(cmds.map(x=>[x,Object.assign(x.map(plain),{piped:x.piped,subs:x.subs})])),outer=[];let chain=[],begin=cwd,maybe=false,from=dirs; // cwd 是最可能在的目录，begin 是这一串命令开始时的
   // 有条件、循环、函数或 case，就不猜走了哪条路：这段脚本里去过的目录全都算
-  const mixed=cmds.some(x=>unwrap(x).mix);if(mixed){for(const x of cmds){const to=goes(x);if(typeof to==='string')seen=join(seen,move(seen,to));if(base(unwrap(x).words[0])==='ln')found.links=true;}dirs=seen;}
-  for(const x of parts){
-    if(typeof x==='string')scan(x,root,cwd,found,bodies,dirs,seen); // 另一个进程，在里面换目录不影响外面
-    else if(x.op==='('){outer.push([cwd,begin,found.venv,dirs,seen,maybe]);begin=cwd;maybe=false;}
-    else if(x.op===')'){if(outer.length)[cwd,begin,found.venv,dirs,seen,maybe]=outer.pop();}
-    else if(x.op){if(x.op==='&')cwd=begin;else if(x.op===';')begin=cwd;dirs=seen;maybe=x.op==='||';} // 只有 && 能保证前面的 cd 成功了；|| 后面的不一定执行
-    else{
-      const back=()=>{if(x.piped&&dirs!==from)dirs=seen;};if(!x.piped){chain=[];from=dirs;}back(); // 管道里每一段各跑各的，cd 不影响别段，也多半不影响后面
-      cwd=judge(x,root,cwd,found,chain,bodies,dirs,seen);chain.push(x);if(x.hit)found.parts.push(chain.map(show).join(' | '));
-      const to=mixed?undefined:goes(x);if(to!==undefined){const next=to===true?seen:move(dirs,to);seen=join(seen,next);dirs=maybe?seen:next;}
-      back();
+  const mixed=cmds.some(x=>unwrap(raw.get(x)).mix);if(mixed){for(const c of cmds){const x=raw.get(c),to=goes(x);if(typeof to==='string')seen=join(seen,move(seen,to));if(base(unwrap(x).words[0])==='ln')found.links=true;}dirs=seen;}
+  // vars 是这一串里的值，later 是这一串之后的：只有每串的第一条一定会执行。start、before 是这一串、这条管道开始前的
+  const sure=settled(command,cmds),loops=mixed||/\w\s*\(\s*\)/.test(command);let later=vars,start=vars,before=vars,first=true,met=false,lost=mixed&&cmds.some(x=>wild(bare(raw.get(x))));
+  const values=n=>{const v=vars.get(n)??(n==='PWD'&&sure(n).ok?dirs:n==='TMPDIR'&&sure(n).ok&&process.env.TMPDIR?[process.env.TMPDIR]:NONE);return lost?new Set([...v,null]):v;};
+  const set=(m,n,...v)=>new Map(m).set(n,new Set(v.flatMap(x=>[...x])));
+  for(const[i,x]of parts.entries()){
+    if(typeof x==='string')scan(x,root,cwd,found,bodies,dirs,seen,parts.fed.has(i)?undefined:lost?new Map([...vars].map(([n,v])=>[n,new Set([...v,null])])):vars); // 另一个进程，在里面换目录不影响外面；$(…) 里看得到外面的变量，喂给别的 shell 的看不到
+    else if(x.op==='('){outer.push([cwd,begin,found.venv,dirs,seen,maybe,vars,later,start]);begin=cwd;maybe=false;later=start=vars;first=true;}
+    else if(x.op===')'){if(outer.length)[cwd,begin,found.venv,dirs,seen,maybe,vars,later,start]=outer.pop();first=false;}
+    else if(x.op){
+      if(x.op==='&'){cwd=begin;later=both(start,later);}else if(x.op===';')begin=cwd;dirs=seen;maybe=x.op==='||'; // 只有 && 能保证前面的 cd 成功了；|| 后面的不一定执行
+      vars=later;if(!maybe){start=vars;first=true;}
+    }else{
+      const back=()=>{if(!x.piped)return;if(dirs!==from)dirs=seen;vars=both(vars,before);later=both(later,before);};if(!x.piped){chain=[];from=dirs;before=later;}back(); // 管道里每一段各跑各的，cd 和赋值不影响别段，也多半不影响后面
+      const own=raw.get(x),all=fill(x,values).map(v=>Object.assign(v,{piped:x.piped,subs:x.subs})),stack=found.stack,here=cwd;let hit,free=false;
+      for(const v of all){
+        const w=unwrap(v).words,c=base(w[0]);if(v.lost&&c==='rm'&&!rest(w.slice(1)).length)continue; // 变量是空的，没有要删的
+        const had=v.fail&&new Set(found);
+        if(found.mine&&/\$|^(mv|ln)$/.test(c))found.mine.moves=true;
+        found.stack=[...stack];cwd=judge(v,root,here,found,chain,bodies,dirs,seen);if(had)for(const k of [...found])if(k!=='delete'&&!had.has(k))found.delete(k);if(v.hit&&(!had||found.has('delete')))hit??=v;free||=wild(bare(v))||wild(bare(own));
+      }
+      if(all.length>1&&goes(own)!==undefined)cwd=null;chain.push(hit??all[0]);if(hit)found.parts.push(chain.map(show).join(' | '));
+      const to=mixed?undefined:goes(all.length===1?all[0]:own);if(to!==undefined){const next=to===true?seen:move(dirs,to);seen=join(seen,next);dirs=maybe?seen:next;}
+      met||=unwrap(own).mix;const loop=bare(x);
+      if(/^(for|select)$/.test(loop[0])&&loop[2]==='in'){const v=loop.slice(3).flatMap(w=>fill([w],values).flatMap(y=>y.fail?NONE:[...y])).slice(0,MANY);vars=set(vars,loop[1],v,NONE);later=set(later,loop[1],v,NONE);}
+      for(const y of assigns(x)){
+        const n=y.name,s=sure(n),[now,then]=worth(x,y,values,dirs),fuzzy=!s.ok||loops&&(met||s.count!==1)?NONE:[],cut=maybe||x.piped;
+        const old=vars.get(n)??NONE,past=later.get(n)??NONE;vars=set(vars,n,now,fuzzy,cut?old:[]);later=set(later,n,then,fuzzy,cut||!first?past:[]);
+      }
+      if(free)lost=true;first=false;back();
     }
   }
 }
@@ -244,7 +305,7 @@ export function idle(command){
 // 返回命中的全部类别，以及命中的是哪几段；没有就是空。task 只在子任务里给：它何时开始、哪些地方别的任务没在用
 export function risk(tool,input,root,cwd=root,task){
   const found=new Set();Object.assign(found,{parts:[],own:[],stack:[],links:false});if(task)found.mine={...task,moves:/\b(mv|ln)\b|--remove-source-files/.test(String(input.command??''))}; // 同一条命令里先移进来或建链接再删，看不出来，一律问
-  if(tool==='bash'||tool==='powershell'){const c=String(input.command??'');scan(c.replaceAll('\0',''),root,cwd,found);return{kinds:[...found],what:c,parts:[...new Set(found.parts)],own:found.own};}
+  if(tool==='bash'||tool==='powershell'){const c=String(input.command??'');scan(c.replace(/[\0\x02\x03]/g,''),root,cwd,found);return{kinds:[...found],what:c,parts:[...new Set(found.parts)],own:found.own};}
   const p=input.path??input.file_path;if(typeof p!=='string')return{kinds:[]};
   if(['write','edit'].includes(tool)&&HOOK.test(expand(p,cwd)))found.add('hook');if(secret(p,cwd))found.add('secret');if(outside(real(expand(p,cwd)),root))found.add('outside');return{kinds:[...found],what:`${tool} ${p}`,parts:[`${tool} ${p}`]};
 }

@@ -21,13 +21,11 @@
 | 整套体系怎样运转、哪里不适用 | [架构介绍](zh-CN/architecture.md) | [Architecture](en/architecture.md) |
 | 为什么这样设计、冲突时怎样取舍 | [设计哲学](zh-CN/philosophy.md) | [Philosophy](en/philosophy.md) |
 
-> 旧入口兼容页保留原路径：[adoption-brief.md](adoption-brief.md) · [upgrade-brief.md](upgrade-brief.md)
-
 ---
 
 ## v3.1.0 旧路径对照 / Legacy Path Map
 
-If you followed a bookmark from the initial `v3.1.0` layout, here is where each topic moved:
+If you followed a bookmark from the initial `v3.1.0` layout, here is where each topic moved. The two redirect pages `adoption-brief.md` and `upgrade-brief.md` were removed in `v4.3.0`:
 
 | Old path (`v3.1.0` initial) | 中文新版 | English |
 |---|---|---|

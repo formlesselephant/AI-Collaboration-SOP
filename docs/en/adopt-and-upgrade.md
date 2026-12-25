@@ -24,21 +24,40 @@ Effective [Date]: withdrew "[Rule]" and returned to [Old version] behavior; othe
 
 ---
 
-## 2. From `v4.1.0` to `v4.2.0`
+## 2. From `v4.2.0` to `v4.3.0`
+
+Nothing needs migrating. The pack still has 15 files, completed forms do not need redoing, and tasks already in progress finish under their original terms. You can also stay on `v4.2.0`. Three things change in the rules, and none of them grants more permission:
+
+- **Looking back is spelled out more clearly** ("主动复盘与改进建议" in §4 of the collaboration rules): at most three points, each tied to something that really happened, plus a look at whether the last change helped. The Lead first works out whether a change belongs in the project rules, your personal preferences, or a tool setting; the last two are asked separately.
+- **Two sentences are added to the review rules:** a review brief includes your original requirements and where they came from, not just the Lead's summary; and for anything that only works if an AI or a person remembers to use it, the reviewer checks each step to see whether it was really used, and writes "unverified" where there is no evidence.
+- **Two templates each change in one place:** the retrospective entry in the control page now records what was proposed, what you decided, and whether the last change helped; the entry paragraph at the end of `PROJECT.md` gains a sentence on looking back.
+
+**Projects that already use the pack do not get that sentence automatically.** If you want the Lead to look back without a reminder, add it to your entry file, such as `AGENTS.md`:
+
+```text
+Lead: when a piece of work is done, say without being asked what should change and what is worth keeping, or say there is nothing. Change rules only after the user agrees.
+```
+
+If you do not want one of them, say so in your project rules. To replace and check the pack, follow [the steps in Section 5](#4-how-to-switch-once-you-agree-on-a-plan). **If you use the [Ensemble plugin](integrations/ensemble-plugin.md), upgrade it separately**: what it asks you about has changed, so read [Upgrade and roll back](integrations/ensemble-plugin.md#upgrade-and-roll-back) first.
+
+---
+
+## 3. From `v4.1.0` to `v4.2.0`
+
+If you are going straight to `v4.3.0`, read both this section and the one above.
 
 This release only adds to the rules; nothing needs migrating. The pack still has 15 files, completed forms do not need redoing, and tasks already in progress finish under their original terms. You can also stay on `v4.1.0`. Two things change in the collaboration rules:
 
 - **The plan list follows the facts** (§2, item 6 under "主动分工与阶段队列"): the Lead updates its plan list after finishing a step, after starting or reviewing a subtask, when what you need changes, and before delivering to you, instead of waiting until the end. The list does not grant permission.
 - **Deliveries include links you can open** (§1, half a sentence added under "主会话收尾与快捷确认").
 
-If you do not want one of them, say so in your project rules. To replace and check the pack, follow [the steps in Section 4](#4-how-to-switch-once-you-agree-on-a-plan). **If you use the [Ensemble plugin](integrations/ensemble-plugin.md), that is where most of this release is.** It is upgraded separately from the rules; read [Upgrade and roll back](integrations/ensemble-plugin.md#upgrade-and-roll-back) first.
+If you do not want one of them, say so in your project rules. To replace and check the pack, follow [the steps in Section 5](#4-how-to-switch-once-you-agree-on-a-plan). **If you use the [Ensemble plugin](integrations/ensemble-plugin.md), that is where most of this release is.** It is upgraded separately from the rules; read [Upgrade and roll back](integrations/ensemble-plugin.md#upgrade-and-roll-back) first.
 
 ---
 
-## 3. From `v4.0.0` to `v4.1.0`
+## 4. From `v4.0.0` to `v4.1.0`
 
-If you are going straight to `v4.2.0`, read both this section and the one above.
-
+If you are going straight to `v4.3.0`, read this section and the two above.
 
 This release only adds rules; nothing needs migrating. The pack still has 15 files, completed forms do not need redoing, and tasks already in progress finish under their original terms. You can also stay on `v4.0.0`. There are two new rules:
 
@@ -49,9 +68,9 @@ If you do not want one of them, say so in your project rules. To replace and che
 
 ---
 
-## 4. What Changed from `v3.1.0` to `v4.0.0`
+## 5. What Changed from `v3.1.0` to `v4.0.0`
 
-If you are going straight to `v4.2.0`, read this section and the two above.
+If you are going straight to `v4.3.0`, read this section and the three above.
 
 Comparing the `v3.1.0` pack with `v4.0.0` (15 files), changes fall into three buckets—adopt all, pick specific items, or stay on `v3.1.0`. The optional [Ensemble plugin](integrations/ensemble-plugin.md) is also new, but it is not part of the pack: installing it is a separate choice, and upgrading the rules does not bring it in.
 
@@ -100,7 +119,7 @@ Both versions are on the [releases page](https://github.com/formlesselephant/AI-
 
 ---
 
-## 5. Two Hard Safeguards: Same-ID Mismatch & Safe Rollback
+## 6. Two Hard Safeguards: Same-ID Mismatch & Safe Rollback
 
 ### 1. Stop immediately on "same ID, different text"
 
@@ -124,7 +143,7 @@ Without Git, replace the whole package folder with your backup. Either way, use 
 
 ---
 
-## 6. Retiring or Handing Back the Workflow (Four Steps)
+## 7. Retiring or Handing Back the Workflow (Four Steps)
 
 You can stop using Ensemble anytime:
 1. **Stop new delegations:** Do not launch new tasks under the SOP.
