@@ -29,4 +29,4 @@ Written for everyday project owners—no software engineering jargon required. Y
 2. **Evidence lives in files, not chat tabs.** Close a worker tab only once its deliverable is received, nothing is still running, and no unique unsaved conclusions remain—see [when it is safe to close](start.md#4-when-is-it-safe-to-close-a-worker-session). Closing a tab never proves writes stopped.
 3. **A finished report is not approval to ship.** Technical acceptance (`Accepted`) confirms the deliverable is solid; merging, releasing, or deleting folders remains your separate call.
 
-> **Note:** Examples here are fictional and grant no permissions. Authoritative rules live in [`ai-sop/`](../../ai-sop/README.md) (15 files, currently in Simplified Chinese; version `v4.3.0`).
+> **Note:** Examples here are fictional and grant no permissions. Authoritative rules live in [`ai-sop/`](../../ai-sop/README.md) (15 files, currently in Simplified Chinese; version `v4.4.0`).

@@ -59,6 +59,8 @@ The Lead allows what looks fine and denies what is unnecessary. Only when it jud
 
 The dialog offers `Allow once`, `Allow this kind for this session`, `Always allow`, and `Deny`. If one command falls into several categories, they are all listed together.
 
+**Another worktree of the same Git repository needs approval only once.** When a subtask wants to read or write in another worktree created with `git worktree`, it asks the Lead first. Once the Lead allows it, that subtask can read and write there without asking again until it stops. A different subtask, or the same one continued after stopping, asks once more. These still ask every time: deletions (even a single file, except things that can be regenerated, such as `dist`), commits, pushes, secrets, and anything in that worktree's `.git` or `.pi`. A separate copy or clone is not a worktree, so it asks every time. If the plugin cannot tell which folder a command goes to, it also asks. If you choose `Allow once` in the dialog, it covers only that one operation.
+
 Three things come straight to you, not to the Lead: using a model that is not on your list, using a thinking level you did not approve for that model, and [going over a budget](#budgets).
 
 **Ensemble's own settings and task records.** Subtasks cannot change them, even by asking you. You or the Lead can. When the Lead does, with a write tool or with a command, a dialog asks you. This includes restoring them by name with `git checkout` or `git restore`. Restoring everything at once, as in `git checkout -- .`, does not ask.
@@ -73,6 +75,8 @@ Three things come straight to you, not to the Lead: using a model that is not on
 - A subtask deleting a temporary folder it just created does not ask if all three hold: the folder and everything in it appeared after this round started; it is inside the project; and Git does not track it. If any of these is unclear, it asks as usual—for example, when the path contains a variable whose value cannot be worked out, the same command also has `mv` or `ln`, or another task is using that folder. What was deleted is logged.
 
 The plugin judges by time only and **cannot tell who created a folder**. While a subtask is running, an uncommitted folder that you, the Lead, or another subtask created with a command may be taken for its own. Keep important new files outside the project, or record them in Git first (`git add`).
+
+**The plugin does not stop a subtask from reading ordinary files inside the project.** If it should see only part of a sensitive file, have the Lead paste that part into the task and leave out the path. Asking it to read only one section does not keep it from the rest.
 
 The plugin recognizes common command forms only. It guards against mistakes; it is not a security sandbox. It cannot see what happens inside a script (`npm run deploy`, or a deletion inside `python -c`), or code that is downloaded to a file first and run in a later step. When a variable's value is uncertain, it may also miss categories other than deletion.
 
@@ -250,13 +254,20 @@ Before changing versions, let running subtasks finish. Reopen Pi afterwards. **I
 - **What it asks about changes.** If a path or command name is a variable, the plugin now works out its value before judging. Safe deletions no longer ask over and over; pushing, reading secrets, and writing to system folders through a variable did not ask before and now do. Two rare forms that used to ask may now go through; see the last item in [Known limits](#known-limits).
 - The Lead has two more standing instructions: [look back at closeout](#looking-back-at-closeout), and explain why it is not splitting a large part before doing it alone, starting closing reviews and regression tests together when they can run at the same time.
 
+**Two things change when you update from the `v4.3.0` plugin.** Your settings keep working:
+
+- **It asks less often about other worktrees of the same Git repository.** Once the Lead allows one, that subtask can read and write there without asking again until it stops. Deleting, committing, pushing, and touching secrets still ask; see [What you will be asked](#what-you-will-be-asked). In a worktree that has been allowed, a few rare forms that used to ask may now go through; see [Known limits](#known-limits).
+- The Lead has one more instruction for starting subtasks: if a subtask may see only part of something sensitive, put that part straight into the task and do not give the path of the original file.
+
 **Stay on one version:** add `@` and a tag or commit ID to the install command. `pi update` then leaves it alone. To return to the latest, install again without the `@` part.
 
 ```bash
-pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.3.0
+pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.4.0
 ```
 
-**Go back to `v4.2.0`:** use `@v4.2.0` instead of `@v4.3.0` above. After that, **pushing, reading secrets, and writing to system folders through a variable no longer ask, and nothing tells you**; safe deletions ask more than needed again, and the two instructions above are gone. Your settings and task records keep working.
+**Go back to `v4.3.0`:** use `@v4.3.0` instead of `@v4.4.0` above. After that, reading or writing in another worktree asks every time again, and the instruction about sensitive material is gone. Your settings and task records keep working.
+
+**Go back to `v4.2.0`:** use `@v4.2.0` instead. On top of the above, **pushing, reading secrets, and writing to system folders through a variable no longer ask, and nothing tells you**; safe deletions ask more than needed again, and the instructions on looking back and on splitting work are gone.
 
 **Go back to `v4.1.0`:** use `@v4.1.0` instead. On top of the above, **the budgets for the whole project and for single models no longer work, and nothing tells you**; only `budgetUSD` for all subtasks remains. Tasks you marked as read are listed again as usual.
 
@@ -295,6 +306,7 @@ Records are kept in `.pi/ensemble/` and never go into Git. When you reopen after
 - The Lead cannot reopen a task you stopped, or open a new one with the same text, without asking you. If it opens a new task in different words, the plugin does not recognize it.
 - Commands with a coincidentally matching name, such as `git checkout -b .pi`, ask once more than needed.
 - Three rare forms may go through without asking: a `cd` that fails, followed by reading secrets, changing settings, or reading files outside the project; functions or loops that change folders several times in a different order from how they are written; and scripts run with `source` that change folders themselves.
+- In another worktree the Lead has already allowed, a few rare forms may go through without asking: deleting a file whose name starts with `-`, and reading a file in another repository with a Git command such as `git diff --no-index`. Creating a secrets file that did not exist before, such as a new `.env`, does not ask either, the same as inside the project.
 - Two more rare forms may let a deletion through without asking: changing folders in a pipeline with parentheses, such as `cd /tmp | (ls) && rm -rf src`, with or without variables; and giving a variable an alias with `declare -n`, then changing its value through the alias.
 
 For what has and has not been tested, see [Pi Setup](pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).

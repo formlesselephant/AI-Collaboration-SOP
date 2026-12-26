@@ -155,7 +155,7 @@ function goes(x){
 function judge(raw,root,cwd,found,chain,bodies,dirs,seen){
   const{words,sys,fed:piped,dir}=unwrap(raw),back=cwd;if(!words.length)return back;
   const cmd=base(words[0]),a=words.slice(1),add=k=>{if(k){found.add(k);raw.hit=true;}},from=(p,d)=>d===null&&!/^([~/]|\$)/.test(p)?null:real(expand(p,d??root)),at=p=>from(p,cwd);
-  const go=d=>{if(/\$(?!HOME|\{HOME\})/.test(d)||d==='-')return null;const to=expand(d,cwd??root);if(outside(real(to),root))add('outside');return to;}; // 进到项目外就问，后面的相对路径才不会漏
+  const go=d=>{if(d==='-')return null;if(/\$(?!HOME|\{HOME\})/.test(d)){found.kept=true;return null;}const to=expand(d,cwd??root),f=real(to);if(outside(f,root)){add('outside');found.out.add(f);}return to;}; // 进到项目外就问，后面的相对路径才不会漏；去了哪里算不出来，放行过的工作树也照旧问
   if(sys)add('system');if(dir!==undefined){cwd=go(dir);dirs=move(dirs,dir);seen=join(seen,dirs);}
   if(cmd==='popd')return found.stack.length?found.stack.pop():cwd;
   if(cmd==='pushd'){found.stack.push(cwd);if(!a.some(v=>!/^[-+]/.test(v)))return cwd;}
@@ -201,11 +201,13 @@ function judge(raw,root,cwd,found,chain,bodies,dirs,seen){
   const plain=rest(args),conf=path.join(real(root),'.pi/ensemble.json'),writes=[...targets,...saved,...(cmd==='cp'?plain.slice(-1):['rm','mv','tee','truncate'].includes(cmd)||cmd==='sed'&&flag(a,/^-i/)?plain:[])];
   const gone=cmd==='rm'?plain:cmd==='mv'?plain.slice(0,-1):[]; // 连同上级目录一起删掉或移走，也算
   if(writes.some(p=>{const f=at(p);return f&&(f===conf||inside(f,path.join(real(root),'.pi/ensemble')));})||gone.some(p=>{const f=at(p);return f&&inside(conf,f);}))add('record');
+  if(['rm','unlink'].includes(cmd)&&(piped||plain.some(p=>{const f=at(p);return(!f||outside(f,root))&&!loose(p);})))found.kept=true; // kept：放行过也照旧问。删项目外的东西，哪怕只删一个文件，也每次都问
   const goal=rest(bare),puts=[...writes,...(['cp','ln','install','rsync','ditto'].includes(cmd)?goal.slice(-1):['mkdir','touch','chmod','chown'].includes(cmd)?goal:[]),...(cmd==='tar'&&(flag(a,/^(-\w*x\w*|--extract|--get)$/)||/^\w*x\w*$/.test(a[0]??''))?opt(a,'C','--directory'):cmd==='unzip'?opt(a,'d'):[])];
   for(const p of puts){const f=at(p);if(f&&WIDE.some(d=>inside(f,d))&&outside(f,root))add('system');if(HOOK.test(p)||f&&HOOK.test(f))add('hook');}
   for(const v of args){
     const p=v.replace(/^--?[\w-]+=/,'');if(!p||p==='>'||p.startsWith('-')||p.length>1000)continue;if(!/\s/.test(p)&&secret(p,cwd))add('secret');
-    if(/^(~|\$HOME|\$\{HOME\})(\/|$)|^\/(Users|home|etc|root|Volumes|Library|private)(\/|$)|(^|\/)\.\.(\/|$)/.test(p)){const f=at(p);if(f&&outside(f,root))add('outside');}
+    if(/^(~|\$HOME|\$\{HOME\})(\/|$)|^\/(Users|home|etc|root|Volumes|Library|private)(\/|$)|(^|\/)\.\.(\/|$)/.test(p)){const f=at(p);if(f&&outside(f,root)){add('outside');found.out.add(f);}}
+    else if(cwd!==null&&outside(real(cwd),root)){const f=at(p);if(f&&outside(f,root))found.out.add(f);} // 已经在项目外了，相对路径也记下，trees 才认得出碰了哪里
   }
   return back;
 }
@@ -304,8 +306,19 @@ export function idle(command){
 }
 // 返回命中的全部类别，以及命中的是哪几段；没有就是空。task 只在子任务里给：它何时开始、哪些地方别的任务没在用
 export function risk(tool,input,root,cwd=root,task){
-  const found=new Set();Object.assign(found,{parts:[],own:[],stack:[],links:false});if(task)found.mine={...task,moves:/\b(mv|ln)\b|--remove-source-files/.test(String(input.command??''))}; // 同一条命令里先移进来或建链接再删，看不出来，一律问
-  if(tool==='bash'||tool==='powershell'){const c=String(input.command??'');scan(c.replace(/[\0\x02\x03]/g,''),root,cwd,found);return{kinds:[...found],what:c,parts:[...new Set(found.parts)],own:found.own};}
+  const found=new Set();Object.assign(found,{parts:[],own:[],out:new Set(),stack:[],links:false});if(task)found.mine={...task,moves:/\b(mv|ln)\b|--remove-source-files/.test(String(input.command??''))}; // 同一条命令里先移进来或建链接再删，看不出来，一律问
+  if(tool==='bash'||tool==='powershell'){const c=String(input.command??'');scan(c.replace(/[\0\x02\x03]/g,''),root,cwd,found);return{kinds:[...found],what:c,parts:[...new Set(found.parts)],own:found.own,out:found.kept?[]:[...found.out]};}
   const p=input.path??input.file_path;if(typeof p!=='string')return{kinds:[]};
-  if(['write','edit'].includes(tool)&&HOOK.test(expand(p,cwd)))found.add('hook');if(secret(p,cwd))found.add('secret');if(outside(real(expand(p,cwd)),root))found.add('outside');return{kinds:[...found],what:`${tool} ${p}`,parts:[`${tool} ${p}`]};
+  if(['write','edit'].includes(tool)&&HOOK.test(expand(p,cwd)))found.add('hook');if(secret(p,cwd))found.add('secret');const f=real(expand(p,cwd));if(outside(f,root)){found.add('outside');found.out.add(f);}return{kinds:[...found],what:`${tool} ${p}`,parts:[`${tool} ${p}`],out:[...found.out]};
+}
+// 项目外的这些位置，是不是全在同一个仓库的其他工作树里：是就给出那几个工作树，有一处不是或认不准就是 null
+// 工作树里的 .git 和 .pi 不算：前者管着整个仓库，后者可能是别的会话的设置
+const say=(dir,...a)=>{const{GIT_DIR,GIT_COMMON_DIR,GIT_WORK_TREE,...env}=process.env,r=spawnSync('git',['-C',dir,...a],{timeout:5000,encoding:'utf8',env});return r.status===0?r.stdout:'';};
+export function trees(root,out){
+  if(!out?.length||out.length>200)return null;
+  const top=real(root),common=d=>{const c=say(d,'rev-parse','--path-format=absolute','--git-common-dir').trim();return c&&real(c);},home=common(top);if(!home)return null;
+  const all=say(top,'worktree','list','--porcelain','-z').split('\0\0').map(x=>x.split('\0')).filter(x=>x[0].startsWith('worktree ')&&!x.includes('bare')).map(x=>real(x[0].slice(9)));
+  const of=f=>all.filter(d=>inside(f,d)).sort((a,b)=>b.length-a.length)[0],mine=of(top),hit=new Set(); // 工作树可能套着工作树，取最里面的
+  for(const f of out){const d=of(f);if(!d||d===mine||path.relative(d,f).split(path.sep).some(x=>/^\.(git|pi)$/i.test(x)))return null;hit.add(d);}
+  return[...hit].every(d=>common(d)===home)?[...hit]:null; // 名单可能过时或被改过，再从那一头核一次
 }

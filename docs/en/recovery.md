@@ -30,6 +30,8 @@ When a tab goes quiet or no receipt appears, keep these two cases strictly separ
 
 ## 3. Resuming Paused Batches and Formal Blockers
 
+**To pause, tell every window.** Saying "pause" to the Lead alone does not stop the other windows you opened; they may still be writing files. Have the Lead list the tasks still running, tell each window yourself, and confirm one by one that it has stopped writing; if you cannot confirm it, record "unknown". For subtasks started by the [Ensemble plugin](integrations/ensemble-plugin.md), ask the Lead to stop them or stop them yourself in `/ensemble`.
+
 Have the Lead run a one-screen read-only inventory first (see [Output Examples · Example 6](examples.md#example-6-one-screen-paused-batch-inventory)):
 - **Already frozen and submitted:** review these first—zero new delegation needed.
 - **Formal `Blocked` (even if paused afterward):** pausing **never erases** a formal blocker. Confirm the blocker is resolved and the prior writer stopped, then open a **new round (e.g., `r2/`)**—never edit old reports or reply with a bare *"continue."*

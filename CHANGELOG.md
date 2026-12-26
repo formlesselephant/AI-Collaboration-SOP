@@ -1,5 +1,14 @@
 # 可移植包版本记录
 
+## 4.4.0 · 同一个仓库的其他工作树少问几次，敏感材料先裁剪
+
+[GitHub Release v4.4.0](https://github.com/formlesselephant/AI-Collaboration-SOP/releases/tag/v4.4.0) · `ai-sop/` 树 `c43ace40d6826386d297e313d9188a03caa0fc90`；发行提交和其他核对值见发行页。上一版是 `v4.3.0`。执行包不用迁移；用了可选插件的，更新前先看[升级和退回](pi-ensemble/USE.md#升级和退回)。
+
+- **[Ensemble 插件](pi-ensemble/USE.md#你会被问到什么)少问几次**：子任务要读写同一个 Git 仓库的其他工作树（`git worktree` 建的），主会话放行一次，这个子任务停下之前就不再问。删除、提交、推送和密钥照旧问；另外克隆或复制的一份也照旧每次问。放行过的工作树里有少见的几种可能漏问，见[已知限制](pi-ensemble/USE.md#已知限制)。设置和任务记录的格式没有变。
+- **敏感材料先裁剪再交给子任务**：只能让它看一部分的，把那部分直接放进任务，不给原文件路径；只写“只准读某一节”，拦不住读到全文。这只减少误读，不是隔离。[协作规则第 3.1 节](ai-sop/COLLABORATION_SOP.md)、[任务书模板](ai-sop/templates/TASK_BRIEF.md)和插件的派工提示各改一处。
+- **手册改两处**：[升级指南](docs/zh-CN/adopt-and-upgrade.md)把资源等级写成 `LOAD-0` 至 `LOAD-3`，实际到 `LOAD-5`；[异常与恢复](docs/zh-CN/recovery.md)补回一句：只对主会话说“暂停”，不会停下其他窗口，要逐个通知。
+- **验证到哪一步**：少问几次的部分做过自动测试，两处都经过非作者复核。真实项目里都还没有试过。
+
 ## 4.3.0 · 变量先算再判断，主会话更主动
 
 [GitHub Release v4.3.0](https://github.com/formlesselephant/AI-Collaboration-SOP/releases/tag/v4.3.0) · `ai-sop/` 树 `6e95ef993cb896a5c26727fae8e0b18e47e5add5`；发行提交和其他核对值见发行页。上一版是 `v4.2.0`。执行包不用迁移；用了可选插件的，更新前先看下面两条。
