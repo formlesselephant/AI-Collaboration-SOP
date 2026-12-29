@@ -48,7 +48,7 @@ This optional guide targets projects running on **Pi** (tested against Pi `1.10.
 
 ### Check context usage before a long task
 
-**At 75% or more, run `/smart-compact run balanced` before you start.** By default you press `a` to apply it; with approval turned off, it applies directly. Usage is shown in Pi's status bar.
+**At 80% or more, run `/smart-compact run balanced` before you start.** By default you press `a` to apply it; with approval turned off, it applies directly. Usage is shown in Pi's status bar.
 
 - **Why:** The plugin waits until Pi is idle before compacting on its own. During a long task, usage keeps climbing and a fallback to Pi's native compaction becomes more likely. With mostly Chinese content, automatic compaction may also be skipped because "the estimated result misses this preset's target"; a manual run does not apply that check.
 - **Limits:** This makes the fallback less likely, not impossible. If the run is skipped or cancelled, your context is unchanged: carry on, or try another mode.
@@ -125,7 +125,7 @@ Two things to know before you use it:
 - **The reminder after compaction works only if the project has `docs/ai/CONTROL.md`.** It asks the Lead to re-read `AGENTS.md`, `docs/ai/CONTROL.md`, and `docs/ai/DECISIONS.md`. If you use other file names, state in your project rules what to re-read after compaction.
 - **The plugin may not stop overwriting files inside the project, or payments.** For these, the Lead must ask you first, following your project rules.
 
-**What has been verified** (2026-12-26):
+**What has been verified** (2026-12-29):
 
 - **Used for real**, always by the same user in small, brand-new projects:
   - Earlier versions: starting, delivering, checking, and continuing subtasks with one low-cost model; opening the floating window, continuing an interrupted task, and then stopping it.
@@ -136,7 +136,7 @@ Two things to know before you use it:
 - **Tried with a real model only in made-up projects:** questions from subtasks, alerts, the prompt that asks you to decide, and reviewing results after a manual compaction.
 - **Automated tests only:** waiting for an earlier task to finish, queuing when two tasks write the same file, and checking state after compaction before starting new tasks.
 - **The look-back instruction:** covered by automated tests and a non-author review. In each of two real projects, the Lead looked back on its own once. One used a trial build that had a second reminder, since removed; which version the other used has not been confirmed. Whether the resulting change helps is not yet verified.
-- **The delegation instructions:** the Lead should explain why it is not splitting a large part before doing it alone, and start closing reviews and regression tests together when they can run at the same time; and cut sensitive material down before giving it to a subtask. Covered by automated tests and a non-author review; whether the Lead follows them is not yet verified.
+- **Delegation and access:** Start with a verifiable outcome, delivery time and coordination costs. Keep required independent checks and trim sensitive material before sharing it. The new instructions in `v4.5.0`, directory read grants, grouped history and 80% context reminder have had offline tests by the author and independent static review. The author tested delegation, directory reads and revocation, reminders and recovery on Pi 1.11.0 and 1.12.0 with local fake models, and grouped history with simulated tasks. There are no independent test runs. Real-world savings, choosing models by difficulty and timing with live compaction remain unverified.
 - **Automated tests and non-author review only:** working out variables in a command before judging it, asking only once about another worktree of the same repository, the budgets for the whole project and for all subtasks, the dialog shown once a budget is used up, the short notice while the Lead is busy, reconsidering a check when you add a request, and asking you before the Lead reopens a task you stopped.
 - **Not tried:** Claude and Gemini have only been used for subtasks (Claude as one small model through a third-party service), and we have not verified either as the Lead; and whether the Lead really re-reads the rules after a natural compaction in Pi.
 - **No conclusion yet:** existing projects with history. One has just started using the plugin and has run a few subtasks; which version it used has not been confirmed.

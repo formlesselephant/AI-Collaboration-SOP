@@ -10,7 +10,7 @@ You do not need to memorize the full rule pack for day-to-day work. Keep the hab
 
 ### 1. When a delegation tool is available, the Lead starts in-plan tasks directly
 
-Inside the project, the Lead decides and launches any task that follows the plan—no copying prompts back and forth. Parallel limits are set by the project (or by you if unset). The Lead asks you first only for sensitive or high-risk actions (unless you gave standing approval):
+Start with the first outcome you can verify. Delegate when it shortens delivery, reduces risk or supplies needed independent judgment. If everyone waits on one interface, agree on it first or keep the implementation together. Internal checks within existing authority do not add approval steps. Inside the project, the Lead decides and launches any task that follows the plan—no copying prompts back and forth. Parallel limits are set by the project (or by you if unset). The Lead asks you first only for sensitive or high-risk actions (unless you gave standing approval):
 - deleting or overwriting hard-to-recover files;
 - committing, pushing, tagging, or releasing;
 - sending data out, using credentials, or making payments;
@@ -65,7 +65,7 @@ Without the plugin, tell the Lead which model to use for small fixes and which f
 ## 2. Reviews, Stage Closeout, and Timestamps
 
 1. **Alert before delivery:** Check `STATUS.md` for open risks or blockers first, then verify the revision, `FROZEN` final line, and digest. High-risk changes require **non-author review** before acceptance; **report-write permission is not trial or code-edit permission**. When someone else reviews the work, the brief must include your own words and where they came from, not just the Lead's summary.
-2. **Stage closeout checks the goal first, then the plan:** Verify forward from each thing the user wanted done—where did it land, and is the original problem solved? Never close a stage as "plan finished" if the goal was missed. Reviews also check **whether something can be simpler or removed** (suggestions only—never cut safety checks), and, for anything that only works if an AI or a person remembers to use it, whether it was really used; without evidence, write "unverified." At closeout, the Lead also runs a quick retrospective to suggest local tweaks or upstream feedback; see [Retrospectives & Improvement](improve.md).
+2. **Stage closeout checks the goal first, then the plan:** Verify forward from each thing the user wanted done—where did it land, and is the original problem solved? Never close a stage as "plan finished" if the goal was missed. Give separate conclusions on correctness and direction. Check implementation evidence, then independently ask whether the goal changed, the original problem was solved, the approach still fits, and anything could be simpler. Trace existing actions to equivalent ways to perform them; confirm material reductions separately. Simpler alternatives alone do not require another round or justify cutting safety checks. For features people or AI must remember to use, check actual use; without evidence, write "unverified." At closeout, the Lead also runs a quick retrospective to suggest local tweaks or upstream feedback; see [Retrospectives & Improvement](improve.md).
 3. **Every recorded timestamp needs a source:** Pull completed, checked, or stopped times from the system clock or commit history; if unsure, write `"time unverified"`—never guess or backfill.
 
 ---

@@ -309,7 +309,34 @@ export function risk(tool,input,root,cwd=root,task){
   const found=new Set();Object.assign(found,{parts:[],own:[],out:new Set(),stack:[],links:false});if(task)found.mine={...task,moves:/\b(mv|ln)\b|--remove-source-files/.test(String(input.command??''))}; // 同一条命令里先移进来或建链接再删，看不出来，一律问
   if(tool==='bash'||tool==='powershell'){const c=String(input.command??'');scan(c.replace(/[\0\x02\x03]/g,''),root,cwd,found);return{kinds:[...found],what:c,parts:[...new Set(found.parts)],own:found.own,out:found.kept?[]:[...found.out]};}
   const p=input.path??input.file_path;if(typeof p!=='string')return{kinds:[]};
-  if(['write','edit'].includes(tool)&&HOOK.test(expand(p,cwd)))found.add('hook');if(secret(p,cwd))found.add('secret');const f=real(expand(p,cwd));if(outside(f,root)){found.add('outside');found.out.add(f);}return{kinds:[...found],what:`${tool} ${p}`,parts:[`${tool} ${p}`],out:[...found.out]};
+  if(['write','edit'].includes(tool)&&HOOK.test(expand(p,cwd)))found.add('hook');if(secret(p,cwd))found.add('secret');const f=real(expand(p,cwd));if(outside(f,root)){found.add('outside');found.out.add(f);}const r={kinds:[...found],what:`${tool} ${p}`,parts:[`${tool} ${p}`],out:[...found.out]};
+  // Only the native single-path read can request reuse. Never infer a tool from display text.
+  if(tool==='read'&&input.path===p&&input.file_path===undefined&&r.kinds.join()==='outside'&&
+     !/[\x00-\x1f\x7f\u00a0\u202f]/.test(p)&&!/^[@~]/.test(p)&&p===p.trim()&&
+     !p.replace(/^(?:\.\.\/)+/,'').split(path.sep).includes('..')&&path.resolve(cwd,p)===f)r.readFile=f;
+  return r;
+}
+// Directory approval is a prompt shortcut, not a sandbox. Never use real()'s missing-path fallback here.
+const privateName=/^(?:\.|credentials?(?:\.|$)|auth(?:\.|$)|secrets?(?:\.|$)|tokens?(?:\.|$)|id_(?:rsa|dsa|ecdsa|ed25519)|.*\.(?:pem|key|p12|pfx|jks|kdbx|keystore)$)/i;
+export function readScope(root,r,dir){
+  const file=r.readFile;
+  if(typeof file!=='string'||r.kinds.length!==1||r.kinds[0]!=='outside'||r.out?.length!==1||r.out[0]!==file||
+     typeof dir!=='string'||!path.isAbsolute(dir)||path.resolve(dir)!==dir||path.dirname(dir)===dir||
+     !inside(file,dir)||file===dir||file.split(path.sep).some(x=>x!=='.worktrees'&&(privateName.test(x)||SECRET.test(x))))return null;
+  // A .worktrees container can be an ancestor, never the grant itself or a subtree to sweep.
+  if(dir.split(path.sep).at(-1)==='.worktrees'||path.relative(dir,file).split(path.sep).includes('.worktrees'))return null;
+  try{
+    const home=fs.realpathSync(os.homedir()),project=fs.realpathSync(root);
+    if(inside(home,dir)||inside(project,dir)||!outside(dir,project)||fs.realpathSync(dir)!==dir||fs.realpathSync(file)!==file)return null;
+    // Do not let a parent grant silently span nested repositories or linked worktrees.
+    for(let p=path.dirname(file);p!==dir;p=path.dirname(p)){
+      if(p===path.dirname(p))return null;
+      try{fs.lstatSync(path.join(p,'.git'));return null;}catch(e){if(e.code!=='ENOENT')return null;}
+    }
+    const d=fs.lstatSync(dir,{bigint:true}),f=fs.lstatSync(file,{bigint:true});
+    if(!d.isDirectory()||!f.isFile()||f.nlink!==1n||d.dev!==f.dev)return null;
+    return {dir,key:`${d.dev}:${d.ino}:${d.birthtimeNs}`,fileKey:`${f.dev}:${f.ino}:${f.ctimeNs}`};
+  }catch{return null;}
 }
 // 项目外的这些位置，是不是全在同一个仓库的其他工作树里：是就给出那几个工作树，有一处不是或认不准就是 null
 // 工作树里的 .git 和 .pi 不算：前者管着整个仓库，后者可能是别的会话的设置

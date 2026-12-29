@@ -1,5 +1,7 @@
 # Ensemble — A Framework for Long-Term Human–AI Collaboration
 
+> **v4.5.0 · E06** (previously `v4.4.0`). Verify the release tag and [pack checksum](ai-sop/README.md#版本与核对) before adopting it. Do not overwrite an installation with an unreleased working copy.
+
 **English** · [简体中文](README.zh-CN.md) · [Handbook](docs/en/README.md) · [Portable Rules (`ai-sop/`)](ai-sop/README.md)
 
 **Goal:** Help humans and AI do valuable work at reasonable total cost—and keep it easy to continue and course-correct when people, tabs, or tools change.
@@ -29,7 +31,7 @@ You set the goal, boundaries, and major trade-offs. One **Lead** session tracks 
 
 ## How the four layers fit together
 
-- **General rules (`ai-sop/`):** Boundaries for roles, reviews, and machine load (15 portable Markdown files, currently in Simplified Chinese; version `v4.4.0`; the previous one was `v4.3.0`).
+- **General rules (`ai-sop/`):** Boundaries for roles, reviews, and machine load (15 files including the license; rules in Simplified Chinese, version `v4.5.0`).
 - **Personal preferences (optional):** Your own habits—state them in one sentence or keep a small list. Never required, and never grants permissions.
 - **Project rules:** What *this* project actually adopts, any stricter limits, and local exceptions—kept in your own repo outside `ai-sop/`.
 - **Tool setup (optional):** How your AI tool implements the same rules. Missing a fancy button? Plain text works.
@@ -57,6 +59,6 @@ flowchart LR
 
 - **Verified:** One user has used this workflow for real in two small, brand-new projects. The optional Ensemble plugin has started real subtasks in three such projects and was reviewed by someone other than its author.
 - **Not yet verified:** Existing projects with history: one has just started using it, with no conclusion yet. Also whether the preferences and exceptions you chose still apply when you move to another project.
-- **Not yet tried in the plugin:** The budgets for the whole project and for all subtasks, the dialog shown once a budget is used up, working out variables in a command before judging it, and asking only once about another worktree of the same repository have only passed automated tests and review. The Lead looking back on its own has been seen once in each of two real projects. We cannot yet tell whether it splits work as instructed or picks models by difficulty. See [known limits](docs/en/integrations/ensemble-plugin.md#known-limits) and [what has been verified](docs/en/integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself).
+- **v4.5.0:** Earlier trials do not validate the new delegation guidance, directory read grants, grouped history or 80% context reminder. These have had offline tests by the author and independent static review; real-world benefits remain unknown. See [what has been verified](docs/en/integrations/pi.md#5-the-ensemble-plugin-the-lead-starts-subtasks-itself) and [known limits](docs/en/integrations/ensemble-plugin.md#known-limits).
 
 Browse the [English Handbook](docs/en/README.md) · [简体中文手册](docs/zh-CN/README.md) · [Handbook Hub](docs/README.md) · [MIT License](LICENSE)

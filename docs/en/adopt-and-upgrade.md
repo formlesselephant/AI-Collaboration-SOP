@@ -24,6 +24,16 @@ Effective [Date]: withdrew "[Rule]" and returned to [Old version] behavior; othe
 
 ---
 
+## This version: From `v4.4.0` to `v4.5.0`
+
+No settings migration or form rewrite is needed. Preserve the old pack, active task references and local changes. [Check the source and switch](#4-how-to-switch-once-you-agree-on-a-plan) only for agreed new work. Old tasks keep their original terms; an upgrade does not resume paused work. If skipping versions, read every intervening section too.
+
+- **Rules:** Organize work around the first verifiable outcome. Keep required independent checks. Assess correctness and direction separately, trace existing actions to their equivalents and confirm material reductions separately. Internal checks within existing authority do not add approval steps.
+- **Optional plugin:** [Upgrade separately](integrations/ensemble-plugin.md#upgrade-and-roll-back). Finish tasks and confirm writes have stopped, then switch and reopen Pi. `allow_once` covers one operation; `read_directory` covers ordinary native reads in an authorized directory for this run. Plain `allow` can still enable reads and writes in another worktree of the same repository. Grouped history can be expanded. The context reminder moves from 75% to 80% without changing automatic compaction.
+- **Rollback:** Revert the rules and plugin independently. Preserve later edits and versions needed by active tasks; verify the old pack as described in Section 7. Returning to `v4.4.0` removes the new approval choices and grouped history, and restores the 75% reminder. Do not substitute plain `allow` for read-only access.
+
+---
+
 ## 2. From `v4.3.0` to `v4.4.0`
 
 Nothing needs migrating. The pack still has 15 files, completed forms do not need redoing, and tasks already in progress finish under their original terms. You can also stay on `v4.3.0`. One thing changes in the rules, and it does not grant more permission:

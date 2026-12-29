@@ -34,7 +34,7 @@ This downloads the whole repository, but Pi loads only the plugin. **Installing 
 1. Install it as above and open Pi in your project.
 2. Run `/ensemble` to open the window; the cursor starts on `Ensemble  off`. Press `Enter`, type how many subtasks this project may run at once, and press `Enter` again to turn it on. Opening the window alone does not turn anything on.
 3. On the same page, open `Models` and tick which models and thinking levels subtasks may use; see [Model list](#model-list). You can skip this, but then subtasks run on the Lead's own model and thinking level, so an expensive Lead means expensive subtasks.
-4. State what you need as usual. The Lead decides whether to split the work and is notified when a subtask finishes. It makes small, closely related changes itself; before taking on any other large part alone, it should say in one sentence why it is not splitting it, and it should start closing reviews and regression tests together when they can run at the same time. The plugin does not check whether it follows these two instructions. If you add a request midway, it reconsiders whether someone should check the work, and at the end it says which parts nobody else checked and [looks back on its own](#looking-back-at-closeout).
+4. State what you need as usual. The Lead decides whether to split the work and is notified when a subtask finishes. It starts with the first outcome you can verify. It delegates when that shortens delivery, reduces risk, or provides necessary independent judgment. It keeps tightly coupled changes together when handoffs cost more, without dropping required non-author reviews or regression checks. The plugin does not enforce a split. If you add a request midway, it reconsiders whether someone should check the work, and at the end it says which parts nobody else checked and [looks back on its own](#looking-back-at-closeout).
 
 Before it starts, the Lead considers what can be done independently and what someone else should check; it does small, closely related changes itself. While waiting for results, it should end its turn; a notification brings it back. While subtasks are running, idle waiting with commands like `sleep` is blocked. A short wait of a few seconds after starting a program is not.
 
@@ -59,7 +59,13 @@ The Lead allows what looks fine and denies what is unnecessary. Only when it jud
 
 The dialog offers `Allow once`, `Allow this kind for this session`, `Always allow`, and `Deny`. If one command falls into several categories, they are all listed together.
 
-**Another worktree of the same Git repository needs approval only once.** When a subtask wants to read or write in another worktree created with `git worktree`, it asks the Lead first. Once the Lead allows it, that subtask can read and write there without asking again until it stops. A different subtask, or the same one continued after stopping, asks once more. These still ask every time: deletions (even a single file, except things that can be regenerated, such as `dist`), commits, pushes, secrets, and anything in that worktree's `.git` or `.pi`. A separate copy or clone is not a worktree, so it asks every time. If the plugin cannot tell which folder a command goes to, it also asks. If you choose `Allow once` in the dialog, it covers only that one operation.
+**One operation, directory reads, or worktree reads and writes?** These are the Lead's `ensemble_decide` choices, not changes to your standing settings.
+
+- `allow_once` covers only this operation, as does `Allow once` in your dialog.
+- If this task is authorized to read the entire directory, the Lead can choose `read_directory` on an eligible native `read` request, using the current `request` ID and absolute `directory`. Further native reads of ordinary files there need no repeat approval during this run, even across projects or in another worktree. This does not cover writes, commands, hidden settings, recognized secrets, links or nested repositories. Do not grant a directory containing material the task must not see.
+- Plain `allow` can still grant **read and write** access to another Git worktree of the same repository. Do not use it for read-only approval. Copies and clones do not qualify. Deletions (except regenerable outputs and similar exceptions), commits, pushes, secrets, `.git` and `.pi` are not covered by that grant.
+
+Neither grant carries over to another task or a new run. `revoke_reads` clears this run's directory read grants, not already dispatched reads or other permissions. Stop the task if all access must cease. This reduces prompts; it is not a read-only sandbox.
 
 Three things come straight to you, not to the Lead: using a model that is not on your list, using a thinking level you did not approve for that model, and [going over a budget](#budgets).
 
@@ -100,7 +106,9 @@ While Ensemble is on, the Lead's instructions always include this: when a piece 
 
 ## When the context is nearly full
 
-At 75% usage, the plugin suggests compacting when Pi is idle. If you keep going, it also reminds the Lead not to start long work yet. It suggests `/smart-compact run balanced` if Smart Compact is installed, or `/compact` if not. It only reminds: it never compacts for you or stops you from continuing.
+The Lead's `ensemble_check` can group accepted tasks with nothing pending by ID. Use `all:true` for every row or `id` for one task. Reconcile after compaction as before; matches may miss similar work, so check the full history when unsure.
+
+At 80% usage, the plugin suggests compacting when Pi is idle. If you keep going, it also reminds the Lead not to start long work yet. It suggests `/smart-compact run balanced` if Smart Compact is installed, or `/compact` if not. It only reminds: it never compacts for you or stops you from continuing.
 
 ---
 
@@ -259,13 +267,17 @@ Before changing versions, let running subtasks finish. Reopen Pi afterwards. **I
 - **It asks less often about other worktrees of the same Git repository.** Once the Lead allows one, that subtask can read and write there without asking again until it stops. Deleting, committing, pushing, and touching secrets still ask; see [What you will be asked](#what-you-will-be-asked). In a worktree that has been allowed, a few rare forms that used to ask may now go through; see [Known limits](#known-limits).
 - The Lead has one more instruction for starting subtasks: if a subtask may see only part of something sensitive, put that part straight into the task and do not give the path of the original file.
 
+**From `v4.4.0` to `v4.5.0`:** The Lead no longer has to explain every large unsplit task. There are new one-operation and directory-read decisions, accepted history can be grouped, and the context reminder moves from 75% to 80%. Paths do not grant [permission](#what-you-will-be-asked). Rolling back to `v4.4.0` removes those choices and restores the 75% reminder. Plain `allow` still grants reads and writes for eligible worktrees. No settings migration is needed; finish active tasks before switching.
+
 **Stay on one version:** add `@` and a tag or commit ID to the install command. `pi update` then leaves it alone. To return to the latest, install again without the `@` part.
 
 ```bash
-pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.4.0
+pi install git:github.com/formlesselephant/AI-Collaboration-SOP@v4.5.0
 ```
 
-**Go back to `v4.3.0`:** use `@v4.3.0` instead of `@v4.4.0` above. After that, reading or writing in another worktree asks every time again, and the instruction about sensitive material is gone. Your settings and task records keep working.
+**Go back to `v4.4.0`:** replace `@v4.5.0` above with `@v4.4.0`. Reopen Pi and verify the version and pending tasks. Do not substitute plain `allow` for read-only access.
+
+**Go back to `v4.3.0`:** use `@v4.3.0` instead of `@v4.5.0` above. After that, reading or writing in another worktree asks every time again, and the instruction about sensitive material is gone. Your settings and task records keep working.
 
 **Go back to `v4.2.0`:** use `@v4.2.0` instead. On top of the above, **pushing, reading secrets, and writing to system folders through a variable no longer ask, and nothing tells you**; safe deletions ask more than needed again, and the instructions on looking back and on splitting work are gone.
 
